@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://thehouseisaliveshop.com/sitemap.xml
