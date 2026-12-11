@@ -1,0 +1,8 @@
+{
+  // The shop's existing Worker. Keeping this name means the web address stays attached.
+  "name": "thehouseisaliveshop",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
