@@ -82,6 +82,23 @@ body.receiving #recv{display:block}
 @media(max-width:860px){.maker,.recv{grid-template-columns:minmax(0,1fr)}.cardbox{position:static}.items{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.styles{grid-template-columns:repeat(3,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}}
 .styles button{position:relative}
+.freebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:#103a26;border:2px solid #3ddc84;border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.freebar .big{font:700 26px Fredoka,sans-serif;color:#0b2416;background:#3ddc84;border-radius:10px;padding:4px 14px}
+.freebar span{font-size:17px;color:#d8ffe8}
+.free{position:absolute;left:4px;bottom:4px;background:#3ddc84;color:#0b2416;font:700 11px/1 Fredoka,sans-serif;padding:4px 6px;border-radius:8px;pointer-events:none}
+.tag{display:inline-block;font:700 13px/1 Fredoka,sans-serif;padding:5px 9px;border-radius:8px;margin-right:8px;vertical-align:2px}
+.tag.f{background:#3ddc84;color:#0b2416}.tag.p{background:var(--gold);color:#2b2420}
+.show{margin-top:clamp(20px,3vw,36px);background:linear-gradient(135deg,#2a1650,#16264a);border:2px solid var(--gold);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.show .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:end;margin-bottom:16px}
+.show .price{font:700 44px/1 Fredoka,sans-serif;color:var(--gold)}
+.show .price small{display:block;font:500 15px "DM Sans",sans-serif;color:var(--soft);margin-top:6px}
+.prev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 16px}
+.prev figure{margin:0}
+.prev canvas{width:100%;height:auto;aspect-ratio:4/5;border-radius:14px;display:block;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.prev figcaption{font:600 16px Fredoka,sans-serif;margin-top:8px;color:#fff}
+.show .cta{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.show .cta a{text-decoration:none;text-align:center;display:block}
+@media(max-width:600px){.prev{grid-template-columns:minmax(0,1fr)}.show .cta{grid-template-columns:minmax(0,1fr)}}
 .lock.new{background:#ff5a4e;color:#fff}
 .wtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .wtabs button{font:600 14px Fredoka,sans-serif;background:transparent;color:#fff;border:2px solid #4a5d8a;border-radius:16px;padding:5px 12px;cursor:pointer}
@@ -116,7 +133,7 @@ dialog li{margin:4px 0}
  <div class="wrap">
   <h1>Send a New Year card that comes alive</h1>
   <p class="lead">Fireworks, dancing and confetti. Pick a style, write your wish, then send it to <b>everyone you love</b> with one link.</p>
-  <ul class="trust"><li>7 free styles</li><li>No sign-up</li><li>Nothing to install</li><li>No logo on your card</li></ul>
+  <div class="freebar"><b class="big">FREE</b><span>7 moving cards, as many as you want to send. No sign-up, nothing to install, no logo on your card.</span></div>
    <div class="passbar" id="passbar"></div>
   <div class="maker">
    <div class="cardbox"><canvas id="card" class="live" width="1080" height="1350" aria-label="Your moving card"></canvas></div>
@@ -168,6 +185,19 @@ dialog li{margin:4px 0}
     </div>
     <p class="note" id="note" role="status"></p>
    </div>
+  </div>
+  <div class="wrap show" id="passShow">
+   <div class="top">
+    <div><p class="step" style="margin:0 0 6px">New Year Pass</p><h2 style="margin:0">The cards people keep: their own photos, brought to life</h2></div>
+    <div class="price">$3.99<small>One payment · no subscription · until 15 Jan 2027</small></div>
+   </div>
+   <div class="prev">
+    <figure><canvas width="432" height="540" data-id="recap"></canvas><figcaption>My 2026 in 5 photos</figcaption></figure>
+    <figure><canvas width="432" height="540" data-id="kid"></canvas><figcaption>Your child's drawing on the fridge</figcaption></figure>
+    <figure><canvas width="432" height="540" data-id="photo"></canvas><figcaption>Your photo with fireworks</figcaption></figure>
+   </div>
+   <p class="small" style="margin:0 0 14px;font-size:16px">Plus: download <b>any</b> card as a video for WhatsApp, Instagram and TikTok stories. Ecard memberships often cost $4.99 a month.</p>
+   <div class="cta"><a class="btn main" id="showBuy" href="#" target="_blank" rel="noopener">Get the New Year Pass · $3.99</a><button class="btn second" id="showCode" type="button">I have a code</button></div>
   </div>
   <div class="wrap panel biz" id="bizbox">
    <p class="step">Business pack</p>
@@ -750,7 +780,11 @@ function readHash(){ const h = location.hash; if (!h.startsWith("#c")) return nu
 const card = $("card"), ctx = card.getContext("2d"), rcard = $("rcard"), rctx = rcard.getContext("2d");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let t0 = performance.now(), mode = "make", show = null, showT0 = 0, extra = [], envT0 = 0, openAt = 0, sealed = false;
+const prevCv = [...document.querySelectorAll("#passShow canvas")];
+function loopPrev(now){ if ($("passShow").hidden) return; const r = $("passShow").getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+ prevCv.forEach(cv => { const x = cv.getContext("2d"), i = STYLES.findIndex(s => s.id === cv.dataset.id); x.save(); x.setTransform(0.4, 0, 0, 0.4, 0, 0); draw(x, {s:i, to:"", m:STYLES[i].msg, f:"", img:sampleImg, faces:[], recap:[], kid:null}, now/1000); x.restore() }) }
 function loop(now){
+ loopPrev(now);
  if (mode === "make") draw(ctx, st, still ? 2.2 : Math.max(0, now - t0)/1000);
  else if (sealed){ const e = openAt ? Math.min(1, (now - openAt)/900) : 0; drawEnvelope(rctx, show, (now - envT0)/1000, e); if (e >= 1){ sealed = false; showT0 = now; $("rhint").textContent = "Tap the card to launch more fireworks!" } }
  else drawShow(rctx, show, still ? 6 : Math.max(0, now - showT0)/1000, extra);
@@ -761,16 +795,16 @@ function loop(now){
 function thumbs(){
  const tc = document.createElement("canvas"); tc.width = W; tc.height = H; const x = tc.getContext("2d");
  $("styles").innerHTML = STYLES.map((s,i) => `<button type="button" aria-pressed="${i===st.s}" aria-label="${s.name}" data-i="${i}"></button>`).join("");
- STYLES.forEach((s,i) => { draw(x, {s:i, to:"", m:s.msg, f:"", img:null, faces:st.faces, recap:st.recap}, s.id === "heads" ? 2.6 : s.id === "recap" ? 7.6 : s.id === "boom" ? 4.4 : 2.2); const im = new Image(); im.alt = ""; im.src = tc.toDataURL("image/jpeg", .6); const b = $("styles").children[i]; b.appendChild(im); const tag = s.paid && !hasTier("pass") ? "PASS" : s.isNew ? "NEW" : ""; if (tag){ const l = document.createElement("span"); l.className = "lock" + (tag === "NEW" ? " new" : ""); l.textContent = tag; b.appendChild(l) } });
+ STYLES.forEach((s,i) => { draw(x, {s:i, to:"", m:s.msg, f:"", img:null, faces:st.faces, recap:st.recap}, s.id === "heads" ? 2.6 : s.id === "recap" ? 7.6 : s.id === "boom" ? 4.4 : 2.2); const im = new Image(); im.alt = ""; im.src = tc.toDataURL("image/jpeg", .6); const b = $("styles").children[i]; b.appendChild(im); const tag = s.paid && !hasTier("pass") ? "PASS" : s.isNew ? "NEW" : ""; if (tag){ const l = document.createElement("span"); l.className = "lock" + (tag === "NEW" ? " new" : ""); l.textContent = tag; b.appendChild(l) } if (!s.paid){ const fr = document.createElement("span"); fr.className = "free"; fr.textContent = "FREE"; b.appendChild(fr) } });
 }
 const note = (t, ok) => { $("note").textContent = t; $("note").className = "note" + (ok ? " ok" : "") };
 function pick(i){
  const old = STYLES[st.s].msg; st.s = i;
  if (!st.m || st.m === old){ st.m = STYLES[i].msg; $("msg").value = st.m }
  [...$("styles").children].forEach((b,k) => b.setAttribute("aria-pressed", k === i));
- $("stylename").textContent = STYLES[i].name;
+ $("stylename").innerHTML = (STYLES[i].paid ? '<span class="tag p">NEW YEAR PASS</span>' : '<span class="tag f">FREE</span>') + esc(STYLES[i].name.replace(" (New Year Pass)", "").replace(" (new)", ""));
  $("photoBox").classList.toggle("on", STYLES[i].id === "photo"); $("facesBox").classList.toggle("on", STYLES[i].id === "heads"); $("recapBox").classList.toggle("on", STYLES[i].id === "recap"); $("kidBox").classList.toggle("on", STYLES[i].id === "kid");
- $("share").textContent = STYLES[i].link === false ? "Send my card as a video" : "Send my card";
+ $("share").textContent = STYLES[i].paid && !hasTier("pass") ? "Send my card (New Year Pass)" : STYLES[i].link === false ? "Send my card as a video · free" : "Send my card · free";
  $("count").textContent = st.m.length + " / 160"; note(""); t0 = performance.now();
 }
 $("styles").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i) });
@@ -857,10 +891,11 @@ if (new Date() >= new Date(PASS_END)) tier = "";
 function hasTier(k){ return k === "pass" ? (tier === "pass" || tier === "biz") : tier === "biz" }
 function passbar(){
  $("passbar").innerHTML = hasTier("pass") ? `<span>✓ <b>${tier === "biz" ? "Business pack" : "New Year Pass"}</b> unlocked. All cards and video downloads are yours until 15 January.</span>`
-  : `<span><b>New Year Pass · $3.99:</b> "My 2026 in 5 photos", your child's drawing with fireworks, your photo with fireworks, and video downloads.</span><button type="button" id="seePass">See what's inside</button>`;
- const b = $("seePass"); if (b) b.onclick = () => openUnlock("pass");
+  : `<span><b>Want your own photos in the card?</b> New Year Pass · $3.99: 2026 photo recap, your child's drawing, your photo, video downloads.</span><button type="button" id="seePass">See the Pass</button>`;
+ const b = $("seePass"); if (b) b.onclick = () => $("passShow").scrollIntoView({behavior:"smooth", block:"start"});
+ $("passShow").hidden = hasTier("pass");
 }
-$("buyPass").href = PASS_URL; $("buyBiz").href = BIZ_URL;
+$("buyPass").href = PASS_URL; $("buyBiz").href = BIZ_URL; $("showBuy").href = PASS_URL; $("showCode").onclick = () => openUnlock("pass");
 function openUnlock(k){
  $("ulTitle").textContent = k === "biz" ? "The Business pack" : "This card is part of the New Year Pass";
  $("offPass").hidden = k === "biz"; $("ulnote").textContent = ""; $("code").value = "";
