@@ -102,6 +102,12 @@ body.receiving #recv{display:block}
 .promo-note{background:#ff5a4e;color:#fff;border-radius:10px;padding:10px 14px;font:600 16px Fredoka,sans-serif;margin:0 0 12px}
 .promo-note b{background:#fff;color:#c9302c;border-radius:6px;padding:1px 7px;letter-spacing:1px}
 s.old{color:var(--soft);font-size:.6em;margin-right:6px}
+.promises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.promises div{background:#0b1428;border:2px solid #2c3f6b;border-radius:14px;padding:14px 16px}
+.promises b{display:block;font:700 22px/1.2 Fredoka,sans-serif;color:#fff;margin-bottom:4px}
+.promises b::before{content:"✓ ";color:#3ddc84}
+.promises span{font-size:15px;color:var(--soft)}
+@media(max-width:700px){.promises{grid-template-columns:minmax(0,1fr)}}
 .lock.new{background:#ff5a4e;color:#fff}
 .wtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .wtabs button{font:600 14px Fredoka,sans-serif;background:transparent;color:#fff;border:2px solid #4a5d8a;border-radius:16px;padding:5px 12px;cursor:pointer}
@@ -136,7 +142,12 @@ dialog li{margin:4px 0}
  <div class="wrap">
   <h1>Send a New Year card that comes alive</h1>
   <p class="lead">Fireworks, dancing and confetti. Pick a style, write your wish, then send it to <b>everyone you love</b> with one link.</p>
-  <div class="freebar"><b class="big">FREE</b><span>7 moving cards, as many as you want to send. No sign-up, nothing to install, no logo on your card.</span></div>
+  <div class="promises">
+    <div><b>No account at all</b><span>Nothing to sign up for. No email asked.</span></div>
+    <div><b>No subscription</b><span>Free cards stay free. The Pass is one payment, never a monthly charge.</span></div>
+    <div><b>Ready in 30 seconds</b><span>Make it and send it right away. Nothing to install.</span></div>
+   </div>
+   <div class="freebar"><b class="big">FREE</b><span>7 moving cards, as many as you want to send. No logo on your card.</span></div>
    <div class="passbar" id="passbar"></div>
   <div class="maker">
    <div class="cardbox"><canvas id="card" class="live" width="1080" height="1350" aria-label="Your moving card"></canvas></div>
@@ -192,7 +203,7 @@ dialog li{margin:4px 0}
   <div class="wrap show" id="passShow">
    <div class="top">
     <div><p class="step" style="margin:0 0 6px">New Year Pass</p><h2 style="margin:0">The cards people keep: their own photos, brought to life</h2></div>
-    <div class="price"><span class="pp">$3.99</span><small>One payment · no subscription · until 15 Jan 2027</small></div>
+    <div class="price"><span class="pp">$3.99</span><small>One payment · no account · no subscription · unlocks instantly</small></div>
    </div>
    <div class="prev">
     <figure><canvas width="432" height="540" data-id="recap"></canvas><figcaption>My 2026 in 5 photos</figcaption></figure>
