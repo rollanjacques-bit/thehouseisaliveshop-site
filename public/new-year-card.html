@@ -33,7 +33,7 @@ h2{font:700 clamp(26px,3vw,36px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02e
 .live{width:100%;height:auto;aspect-ratio:4/5;display:block;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06)}
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
 .step{font:600 15px Fredoka,sans-serif;color:var(--gold);margin:0 0 8px}
-.styles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.styles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
 .styles button{border:2px solid var(--line);border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden;aspect-ratio:4/5}
 .styles button img{width:100%;height:100%;object-fit:cover;display:block}
 .styles button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.35)}
@@ -82,6 +82,10 @@ body.receiving #recv{display:block}
 @media(max-width:860px){.maker,.recv{grid-template-columns:minmax(0,1fr)}.cardbox{position:static}.items{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.styles{grid-template-columns:repeat(3,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}}
 .styles button{position:relative}
+.lock.new{background:#ff5a4e;color:#fff}
+.wtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.wtabs button{font:600 14px Fredoka,sans-serif;background:transparent;color:#fff;border:2px solid #4a5d8a;border-radius:16px;padding:5px 12px;cursor:pointer}
+.wtabs button[aria-pressed=true]{background:var(--gold);color:#2b2420;border-color:var(--gold)}
 .lock{position:absolute;top:4px;right:4px;background:var(--gold);color:#2b2420;font:700 11px/1 Fredoka,sans-serif;padding:4px 6px;border-radius:8px;pointer-events:none}
 .recaps{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
 .recaps img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid #4a5d8a}
@@ -112,7 +116,7 @@ dialog li{margin:4px 0}
  <div class="wrap">
   <h1>Send a New Year card that comes alive</h1>
   <p class="lead">Fireworks, dancing and confetti. Pick a style, write your wish, then send it to <b>everyone you love</b> with one link.</p>
-  <ul class="trust"><li>6 free styles</li><li>No sign-up</li><li>Nothing to install</li><li>No logo on your card</li></ul>
+  <ul class="trust"><li>7 free styles</li><li>No sign-up</li><li>Nothing to install</li><li>No logo on your card</li></ul>
    <div class="passbar" id="passbar"></div>
   <div class="maker">
    <div class="cardbox"><canvas id="card" class="live" width="1080" height="1350" aria-label="Your moving card"></canvas></div>
@@ -139,6 +143,11 @@ dialog li{margin:4px 0}
      <input type="file" id="photo" accept="image/*">
      <p class="small">Your photo stays on your phone. Photo cards are sent as a video, not as a link.</p>
     </div>
+     <div class="photo" id="kidBox">
+      <label for="kidFile">A photo of your child's drawing</label>
+      <input type="file" id="kidFile" accept="image/*">
+      <p class="small">Take the photo from above, in good light. It stays on your phone. This card is sent as a video. Grandparents love this one.</p>
+     </div>
      <div class="photo" id="recapBox">
       <label for="recapFile">Your 5 best moments of 2026</label>
       <input type="file" id="recapFile" accept="image/*" multiple>
@@ -148,7 +157,7 @@ dialog li{margin:4px 0}
      </div>
     <p class="step">2. Write your wish</p>
     <div class="field"><label for="to">To (optional)</label><input type="text" id="to" maxlength="40" placeholder="Grandma, The Smiths, Team..."></div>
-    <div class="field"><label for="msg">Your wish for 2027</label><textarea id="msg" maxlength="160"></textarea><div class="count" id="count"></div><p class="small" style="margin:4px 0 6px">Or tap a ready-made wish:</p><div class="wishes" id="wishes"></div></div>
+    <div class="field"><label for="msg">Your wish for 2027</label><textarea id="msg" maxlength="160"></textarea><div class="count" id="count"></div><p class="small" style="margin:4px 0 6px">Or tap a ready-made wish. Who is it for?</p><div class="wtabs" id="wtabs"></div><div class="wishes" id="wishes"></div></div>
     <div class="field"><label for="from">From</label><input type="text" id="from" maxlength="40" placeholder="Your name"></div>
     <p class="step">3. Send it</p>
     <button class="btn main" id="share">Send my card</button>
@@ -179,7 +188,7 @@ dialog li{margin:4px 0}
  <div class="offer hi" id="offPass">
   <div class="p">New Year Pass · $3.99</div>
   <ul>
-   <li><b>Faces party:</b> your family's faces fly in and crash together at midnight</li>
+   <li><b>Your child's drawing on the fridge:</b> fireworks burst around it. Grandparents love this one</li>
    <li><b>My 2026 in 5 photos:</b> your year flips by, then 2027 explodes</li>
    <li><b>Your photo with fireworks</b></li>
    <li><b>Download any card as a video</b> for WhatsApp, Instagram and TikTok stories</li>
@@ -245,8 +254,10 @@ const LINKS = [["The shop", STORE], ["Instagram", "https://www.instagram.com/the
 // =======================================
 const STYLES = [
  {id:"party", name:"Midnight dance party", msg:"Here's to dancing into 2027 together! Wishing you a year full of joy."},
- {id:"heads", name:"Faces party: your faces crash together at midnight! (New Year Pass)", msg:"From all of us: Happy New Year! Here's to a 2027 full of laughs.", link:false, paid:true},
+ {id:"boom", name:"BOOM box: the gift shakes, then 2027 bursts out! (new)", msg:"Surprise! Wishing you a year full of good news and big smiles.", isNew:true},
+ {id:"heads", name:"Faces party: your faces crash together at midnight!", msg:"From all of us: Happy New Year! Here's to a 2027 full of laughs.", link:false},
  {id:"recap", name:"My 2026 in 5 photos: your year flips by, then 2027 explodes (New Year Pass)", msg:"Thank you for being part of my 2026. Here's to an even better 2027!", link:false, paid:true},
+ {id:"kid", name:"Your child's drawing on the fridge, with fireworks (New Year Pass)", msg:"Made with love for you. Happy New Year, from your little artist!", link:false, paid:true},
  {id:"fizz", name:"Fizz's party: fun for the family", msg:"Wishing you a year full of fun, laughter and little surprises!"},
  {id:"gold", name:"Golden toast: classic and elegant", msg:"Cheers to you! May 2027 bring health, joy and everything you've been hoping for."},
  {id:"house", name:"Funny house: even the house is dancing", msg:"Here's to a year where even the small things make you smile."},
@@ -255,7 +266,7 @@ const STYLES = [
 ];
 const W = 1080, H = 1350, INK = "#2B2420", TAU = Math.PI*2;
 const $ = id => document.getElementById(id);
-const st = {s:0, to:"", m:STYLES[0].msg, f:"", img:null, faces:[], recap:[]};
+const st = {s:0, to:"", m:STYLES[0].msg, f:"", img:null, faces:[], recap:[], kid:null};
 const svgImg = s => { const i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); return i };
 const FIZZ = [svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160" width="500" height="800"><rect x="40.5" y="104" width="7" height="34" fill="#fff" stroke="#2B2622" stroke-width="1.4"/><rect x="40.5" y="107" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="113" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="119" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="125" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="131" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="104" width="7" height="34" fill="none" stroke="#2B2622" stroke-width="1.4"/><rect x="52.5" y="104" width="7" height="34" fill="#fff" stroke="#2B2622" stroke-width="1.4"/><rect x="52.5" y="107" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="113" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="119" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="125" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="131" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="104" width="7" height="34" fill="none" stroke="#2B2622" stroke-width="1.4"/><path d="M38 138 Q38 145 42 145 Q31 145 30 137 Q33 140 38 138 Z" fill="#7A4A2A" stroke="#2B2622" stroke-width="1.5" stroke-linejoin="round"/><circle cx="30" cy="136.5" r="1.8" fill="#F2C14E" stroke="#2B2622" stroke-width="1"/><path d="M50 138 Q50 145 58 145 Q69 145 70 137 Q67 140 62 138 Z" fill="#7A4A2A" stroke="#2B2622" stroke-width="1.5" stroke-linejoin="round"/><circle cx="70" cy="136.5" r="1.8" fill="#F2C14E" stroke="#2B2622" stroke-width="1"/><path d="M39.0 62 L61.0 62 L67.0 102 L67.0 102 L62.8 107 L58.5 102 L54.2 107 L50.0 102 L45.8 107 L41.5 102 L37.2 107 L33.0 102 Z" fill="#2E9B4F" stroke="#2B2622" stroke-width="1.8" stroke-linejoin="round"/><path d="M67.0 102 L67.0 98 L67.0 98 L62.8 103 L58.5 98 L54.2 103 L50.0 98 L45.8 103 L41.5 98 L37.2 103 L33.0 98 L33.0 102 L33.0 102 L37.2 107 L41.5 102 L45.8 107 L50.0 102 L54.2 107 L58.5 102 L62.8 107 L67.0 102 Z" fill="#F2C14E" stroke="#2B2622" stroke-width="1.3" stroke-linejoin="round"/><rect x="35.5" y="82.0" width="29" height="5" fill="#1F7339" stroke="#2B2622" stroke-width="1.2"/><path d="M50 79.5 l2 4 4.4 .6 -3.2 3 .8 4.3 -4 -2.1 -4 2.1 .8 -4.3 -3.2 -3 4.4 -.6 z" fill="#F2C14E" stroke="#2B2622" stroke-width="1"/><path d="M37 68 Q20 60 14 40" stroke="#2E9B4F" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="13" cy="37" r="4.8" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.4"/><path d="M63 68 Q80 60 86 40" stroke="#2E9B4F" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="87" cy="37" r="4.8" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.4"/><g transform="rotate(0 50 46)"><path d="M33 44 L19 34 L31 54 Z" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.6" stroke-linejoin="round"/><path d="M31 46 L23 38" stroke="#E7A97E" stroke-width="2" stroke-linecap="round"/><path d="M67 44 L81 34 L69 54 Z" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.6" stroke-linejoin="round"/><path d="M69 46 L77 38" stroke="#E7A97E" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><circle cx="41" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><circle cx="59" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><circle cx="65" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><ellipse cx="50" cy="46" rx="18" ry="17" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.8"/><circle cx="40" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><circle cx="47" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><circle cx="54" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><circle cx="61" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><path d="M30 33 Q44 -4 72 0 Q80 2 77 10 Q62 8 70 33 Z" fill="#2E9B4F" stroke="#2B2622" stroke-width="1.8" stroke-linejoin="round"/><rect x="28" y="29" width="44" height="8" rx="4" fill="#F2C14E" stroke="#2B2622" stroke-width="1.6"/><circle cx="77" cy="13" r="4.5" fill="#F2C14E" stroke="#2B2622" stroke-width="1.5"/><path d="M75 13 h4" stroke="#2B2622" stroke-width="1.2"/><circle cx="40" cy="51" r="3.6" fill="#F29A8A" opacity=".75"/><circle cx="43" cy="47" r=".7" fill="#7A4A2A"/><circle cx="40" cy="49" r=".7" fill="#7A4A2A"/><circle cx="37" cy="47" r=".7" fill="#7A4A2A"/><circle cx="60" cy="51" r="3.6" fill="#F29A8A" opacity=".75"/><circle cx="57" cy="47" r=".7" fill="#7A4A2A"/><circle cx="60" cy="49" r=".7" fill="#7A4A2A"/><circle cx="63" cy="47" r=".7" fill="#7A4A2A"/><ellipse cx="43.5" cy="43" rx="3.4" ry="4.2" fill="#fff" stroke="#2B2622" stroke-width="1.3"/><circle cx="44.5" cy="43.7" r="2" fill="#2B2622"/><circle cx="45.1" cy="42.8" r=".7" fill="#fff"/><path d="M46.5 36.5 Q43.5 34 40 37" stroke="#2B2622" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="56.5" cy="43" rx="3.4" ry="4.2" fill="#fff" stroke="#2B2622" stroke-width="1.3"/><circle cx="57.5" cy="43.7" r="2" fill="#2B2622"/><circle cx="58.1" cy="42.8" r=".7" fill="#fff"/><path d="M53.5 36.5 Q56.5 34 60 37" stroke="#2B2622" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M43 53 Q50 60 58 52" stroke="#2B2622" stroke-width="1.8" fill="#9E2B25" stroke-linejoin="round"/><circle cx="51" cy="48.5" r="2.6" fill="#E7A97E" stroke="#2B2622" stroke-width="1.1"/></g></svg>`), svgImg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 160" width="500" height="800"><rect x="40.5" y="104" width="7" height="34" fill="#fff" stroke="#2B2622" stroke-width="1.4"/><rect x="40.5" y="107" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="113" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="119" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="125" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="131" width="7" height="3" fill="#D23A32"/><rect x="40.5" y="104" width="7" height="34" fill="none" stroke="#2B2622" stroke-width="1.4"/><rect x="52.5" y="104" width="7" height="34" fill="#fff" stroke="#2B2622" stroke-width="1.4"/><rect x="52.5" y="107" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="113" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="119" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="125" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="131" width="7" height="3" fill="#D23A32"/><rect x="52.5" y="104" width="7" height="34" fill="none" stroke="#2B2622" stroke-width="1.4"/><path d="M38 138 Q38 145 42 145 Q31 145 30 137 Q33 140 38 138 Z" fill="#7A4A2A" stroke="#2B2622" stroke-width="1.5" stroke-linejoin="round"/><circle cx="30" cy="136.5" r="1.8" fill="#F2C14E" stroke="#2B2622" stroke-width="1"/><path d="M50 138 Q50 145 58 145 Q69 145 70 137 Q67 140 62 138 Z" fill="#7A4A2A" stroke="#2B2622" stroke-width="1.5" stroke-linejoin="round"/><circle cx="70" cy="136.5" r="1.8" fill="#F2C14E" stroke="#2B2622" stroke-width="1"/><path d="M39.0 62 L61.0 62 L67.0 102 L67.0 102 L62.8 107 L58.5 102 L54.2 107 L50.0 102 L45.8 107 L41.5 102 L37.2 107 L33.0 102 Z" fill="#2E9B4F" stroke="#2B2622" stroke-width="1.8" stroke-linejoin="round"/><path d="M67.0 102 L67.0 98 L67.0 98 L62.8 103 L58.5 98 L54.2 103 L50.0 98 L45.8 103 L41.5 98 L37.2 103 L33.0 98 L33.0 102 L33.0 102 L37.2 107 L41.5 102 L45.8 107 L50.0 102 L54.2 107 L58.5 102 L62.8 107 L67.0 102 Z" fill="#F2C14E" stroke="#2B2622" stroke-width="1.3" stroke-linejoin="round"/><rect x="35.5" y="82.0" width="29" height="5" fill="#1F7339" stroke="#2B2622" stroke-width="1.2"/><path d="M50 79.5 l2 4 4.4 .6 -3.2 3 .8 4.3 -4 -2.1 -4 2.1 .8 -4.3 -3.2 -3 4.4 -.6 z" fill="#F2C14E" stroke="#2B2622" stroke-width="1"/><path d="M37 68 Q28 84 30 96" stroke="#2E9B4F" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M37 68 Q28 84 30 96" stroke="#2B2622" stroke-width="10" fill="none" stroke-linecap="round" opacity="0"/><circle cx="30" cy="98" r="4.6" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.4"/><path d="M63 68 Q82 62 88 46" stroke="#2E9B4F" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="89" cy="43" r="4.8" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.4"/><path d="M95 36 l4 -3 M97 43 h5 M95 50 l4 3" stroke="#2B2622" stroke-width="1.4" stroke-linecap="round"/><g transform="rotate(0 50 46)"><path d="M33 44 L19 34 L31 54 Z" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.6" stroke-linejoin="round"/><path d="M31 46 L23 38" stroke="#E7A97E" stroke-width="2" stroke-linecap="round"/><path d="M67 44 L81 34 L69 54 Z" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.6" stroke-linejoin="round"/><path d="M69 46 L77 38" stroke="#E7A97E" stroke-width="2" stroke-linecap="round"/><circle cx="35" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><circle cx="41" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><circle cx="59" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><circle cx="65" cy="37" r="6" fill="#E0712B" stroke="#2B2622" stroke-width="1.4"/><ellipse cx="50" cy="46" rx="18" ry="17" fill="#F6C9A3" stroke="#2B2622" stroke-width="1.8"/><circle cx="40" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><circle cx="47" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><circle cx="54" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><circle cx="61" cy="32" r="5" fill="#E0712B" stroke="#2B2622" stroke-width="1.3"/><path d="M30 33 Q44 -4 72 0 Q80 2 77 10 Q62 8 70 33 Z" fill="#2E9B4F" stroke="#2B2622" stroke-width="1.8" stroke-linejoin="round"/><rect x="28" y="29" width="44" height="8" rx="4" fill="#F2C14E" stroke="#2B2622" stroke-width="1.6"/><circle cx="77" cy="13" r="4.5" fill="#F2C14E" stroke="#2B2622" stroke-width="1.5"/><path d="M75 13 h4" stroke="#2B2622" stroke-width="1.2"/><circle cx="40" cy="51" r="3.6" fill="#F29A8A" opacity=".75"/><circle cx="43" cy="47" r=".7" fill="#7A4A2A"/><circle cx="40" cy="49" r=".7" fill="#7A4A2A"/><circle cx="37" cy="47" r=".7" fill="#7A4A2A"/><circle cx="60" cy="51" r="3.6" fill="#F29A8A" opacity=".75"/><circle cx="57" cy="47" r=".7" fill="#7A4A2A"/><circle cx="60" cy="49" r=".7" fill="#7A4A2A"/><circle cx="63" cy="47" r=".7" fill="#7A4A2A"/><ellipse cx="43.5" cy="43" rx="3.4" ry="4.2" fill="#fff" stroke="#2B2622" stroke-width="1.3"/><circle cx="44.5" cy="43.7" r="2" fill="#2B2622"/><circle cx="45.1" cy="42.8" r=".7" fill="#fff"/><path d="M46.5 36.5 Q43.5 34 40 37" stroke="#2B2622" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="56.5" cy="43" rx="3.4" ry="4.2" fill="#fff" stroke="#2B2622" stroke-width="1.3"/><circle cx="57.5" cy="43.7" r="2" fill="#2B2622"/><circle cx="58.1" cy="42.8" r=".7" fill="#fff"/><path d="M53.5 36.5 Q56.5 34 60 37" stroke="#2B2622" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M43 53 Q50 60 58 52" stroke="#2B2622" stroke-width="1.8" fill="#9E2B25" stroke-linejoin="round"/><circle cx="51" cy="48.5" r="2.6" fill="#E7A97E" stroke="#2B2622" stroke-width="1.1"/></g></svg>`)];
 
@@ -574,6 +585,8 @@ function draw(c, d, t){
   signoff(c, d, end, "#f2c14e", "600 36px Fredoka");
  }
  if (id === "recap") drawRecap(c, d, t);
+ if (id === "boom") drawBoom(c, d, t);
+ if (id === "kid") drawKid(c, d, t);
  c.restore();
 }
 // "My 2026 in 5 photos": photos flip in one by one, then 2026 turns into 2027 with a boom
@@ -611,6 +624,82 @@ function drawRecap(c, d, t){
   c.save(); c.translate(W/2, 300); c.scale(z, z); shimmer(c, "2027", 0, 0, "700 200px Fredoka", "#ffc93c", t); c.restore();
   if (after > 0.5){ c.save(); c.globalAlpha = Math.min(1, (after - 0.5)*2); const end = words(c, d, 1110, "#fff", "600 42px Fredoka", 54, 880, 3, "rgba(22,11,46,.7)"); signoff(c, d, end, "#ffd34e", "600 38px Fredoka"); c.restore() }
  }
+}
+// BOOM box: the gift shakes harder and harder, the lid flies off, the sides fall open and 2027 springs out
+function spring(x){ return x <= 0 ? 0 : 1 - Math.exp(-6*x)*Math.cos(12*x) }
+function drawBoom(c, d, t){
+ const L = 9, u = t % L, OPEN = 1.9, cx = W/2, by = 860, bw = 420, bh = 330;
+ const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#22093a"); g.addColorStop(1, "#8a1f5e"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+ stars(c, t, 50, 700, 63);
+ c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(cx, by + 8, bw*0.75, 34, 0, 0, TAU); c.fill();
+ const ribbon = "#ffd34e", red = "#e8384f", dark = "#b8243a";
+ if (u < OPEN){
+  const a = Math.pow(u/OPEN, 2)*16, ox = Math.sin(u*55)*a, rot = Math.sin(u*41)*a*0.004;
+  c.save(); c.translate(cx + ox, by); c.rotate(rot);
+  c.fillStyle = red; c.fillRect(-bw/2, -bh, bw, bh); c.fillStyle = ribbon; c.fillRect(-28, -bh, 56, bh);
+  c.fillStyle = dark; c.fillRect(-bw/2 - 22, -bh - 78, bw + 44, 82); c.fillStyle = ribbon; c.fillRect(-28, -bh - 78, 56, 82);
+  c.strokeStyle = ribbon; c.lineWidth = 26; c.beginPath(); c.ellipse(-62, -bh - 112, 66, 38, -0.4, 0, TAU); c.stroke(); c.beginPath(); c.ellipse(62, -bh - 112, 66, 38, 0.4, 0, TAU); c.stroke();
+  if (d.to){ c.save(); c.translate(bw/2 - 10, -bh + 60); c.rotate(0.18); c.fillStyle = "#fff6e6"; c.fillRect(0, 0, 230, 92); c.fillStyle = INK; c.font = "600 34px Fredoka"; c.textAlign = "left"; c.fillText("To: " + d.to.slice(0, 11), 18, 58); c.restore() }
+  const leak = u/OPEN; c.save(); c.globalCompositeOperation = "lighter"; for (let i=0;i<Math.floor(leak*26);i++){ const p = (u*1.7 + h1(i)) % 1; c.globalAlpha = (1 - p)*leak; c.fillStyle = ["#ffd34e","#fff","#ff8ad8"][i%3]; c.beginPath(); c.arc((h1(i+7) - .5)*bw*1.1, -bh - 10 - p*160, 4 + 3*h1(i+3), 0, TAU); c.fill() } c.restore();
+  c.restore();
+  c.save(); c.globalAlpha = 0.7 + 0.3*Math.sin(t*6); c.fillStyle = "#fff"; c.font = "700 64px Fredoka"; c.textAlign = "center"; c.fillText(u < OPEN*0.6 ? "Something's inside…" : "It's going to blow!", W/2, 250); c.restore();
+  return;
+ }
+ const e = u - OPEN;
+ if (e < 0.2){ c.fillStyle = "rgba(255,250,235," + (0.85*(1 - e/0.2)) + ")"; c.fillRect(0, 0, W, H) }
+ fireworks(c, e + 0.2, {n:6, y0:120, y1:520, period:2.6});
+ // back panel and side flaps falling open
+ const f = Math.min(1, e/0.4);
+ const ih = bh*0.55, ig = c.createLinearGradient(0, by - ih, 0, by); ig.addColorStop(0, "#7a1428"); ig.addColorStop(1, "#3d0812"); c.fillStyle = ig; c.beginPath(); c.moveTo(cx - bw/2, by); c.lineTo(cx - bw/2 + 40, by - ih); c.lineTo(cx + bw/2 - 40, by - ih); c.lineTo(cx + bw/2, by); c.closePath(); c.fill();
+ c.save(); c.globalCompositeOperation = "lighter"; const gl = c.createRadialGradient(cx, by - ih, 10, cx, by - ih, 420); gl.addColorStop(0, "rgba(255,220,120," + (0.55 + 0.15*Math.sin(t*5)) + ")"); gl.addColorStop(1, "rgba(255,220,120,0)"); c.fillStyle = gl; c.fillRect(cx - 450, by - ih - 450, 900, 700); c.restore();
+ c.save(); c.translate(cx - bw/2, by); c.rotate(-f*1.35); c.fillStyle = red; c.fillRect(0, -bh, 28, bh); c.restore();
+ c.save(); c.translate(cx + bw/2, by); c.rotate(f*1.35); c.fillStyle = red; c.fillRect(-28, -bh, 28, bh); c.restore();
+ // contents springing out
+ blast(c, cx, by - bh*0.6, -Math.PI/2, e, 150, 17, 0.9, 1.4);
+ const s1 = spring(e - 0.05), s2 = spring(e - 0.3);
+ c.save(); c.translate(W/2, 140 + (1 - Math.min(1, s2))*300); c.scale(Math.max(0.01, s2), Math.max(0.01, s2)); c.shadowColor = "rgba(255,200,80,.9)"; c.shadowBlur = 28; c.fillStyle = "#fff"; c.font = "700 80px Fredoka"; c.textAlign = "center"; c.fillText("HAPPY NEW YEAR", 0, 0); c.restore();
+ c.save(); c.translate(W/2, by - bh - 20 - Math.min(1.08, s1)*(by - bh - 360)); c.scale(Math.max(0.01, s1), Math.max(0.01, s1)); shimmer(c, "2027", 0, 0, "700 240px Fredoka", "#ffc93c", t); c.restore();
+ // front panel falls forward and lies flat
+ const fh = bh*Math.cos(f*Math.PI/2); c.fillStyle = red; c.fillRect(cx - bw/2, by - fh, bw, fh); c.fillStyle = ribbon; c.fillRect(cx - 28, by - fh, 56, fh);
+ if (f >= 1){ c.fillStyle = red; c.fillRect(cx - bw/2, by, bw, 40); c.fillStyle = ribbon; c.fillRect(cx - 28, by, 56, 40) }
+ // lid flying away
+ if (e < 1.4){ c.save(); c.translate(cx + e*260, by - bh - 40 - e*1500 + 700*e*e); c.rotate(e*5); c.fillStyle = dark; c.fillRect(-bw/2 - 22, -41, bw + 44, 82); c.fillStyle = ribbon; c.fillRect(-28, -41, 56, 82); c.restore() }
+ confetti(c, e, 46, ["#ffd34e","#ff5a8a","#6fe3ff","#ffffff"], 27);
+ if (e > 0.7){ c.save(); c.globalAlpha = Math.min(1, (e - 0.7)*2.5); const end = words(c, d, 1110, "#fff", "600 42px Fredoka", 54, 880, 3, "rgba(34,9,58,.72)"); signoff(c, d, end, "#ffd34e", "600 38px Fredoka"); c.restore() }
+}
+// child's drawing on the fridge
+let kidSample = null;
+function sampleDrawing(){
+ if (kidSample) return kidSample;
+ const k = document.createElement("canvas"); k.width = 900; k.height = 700; const x = k.getContext("2d");
+ x.fillStyle = "#fffdf7"; x.fillRect(0, 0, 900, 700); x.lineCap = "round"; x.lineJoin = "round";
+ const wob = (pts, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); pts.forEach(([a, b], i) => { const j = (h1(a*3 + b) - .5)*8; i ? x.lineTo(a + j, b - j) : x.moveTo(a, b) }); x.stroke() };
+ for (let r=0;r<12;r++){ const a = r/12*TAU; wob([[740 + Math.cos(a)*70, 130 + Math.sin(a)*70], [740 + Math.cos(a)*110, 130 + Math.sin(a)*110]], "#f7b500", 10) }
+ x.fillStyle = "#ffd23f"; x.beginPath(); x.arc(740, 130, 62, 0, TAU); x.fill();
+ wob([[150, 600], [150, 360], [330, 220], [510, 360], [510, 600], [150, 600]], "#d6283c", 12);
+ wob([[290, 600], [290, 480], [370, 480], [370, 600]], "#6b3d1e", 10);
+ wob([[190, 400], [260, 400], [260, 460], [190, 460], [190, 400]], "#2a7de1", 9);
+ const kid = (cx, hgt, col) => { x.strokeStyle = col; x.lineWidth = 9; x.beginPath(); x.arc(cx, 600 - hgt, 24, 0, TAU); x.stroke(); wob([[cx, 624 - hgt], [cx, 640 - hgt*0.25]], col, 9); wob([[cx - 34, 600 - hgt*0.55], [cx + 34, 600 - hgt*0.55]], col, 9); wob([[cx - 24, 660], [cx, 640 - hgt*0.25], [cx + 24, 660]], col, 9) };
+ kid(600, 200, "#7a3fc4"); kid(690, 150, "#16a34a"); kid(770, 120, "#ef6c00");
+ wob([[40, 660], [860, 660]], "#3fae4a", 14);
+ x.fillStyle = "#e0407a"; x.font = "700 64px 'Comic Sans MS', Fredoka, cursive"; x.fillText("2027!", 560, 300);
+ kidSample = k; return k;
+}
+function drawKid(c, d, t){
+ const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "#3a4458"); g.addColorStop(.5, "#56627a"); g.addColorStop(1, "#343d50"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+ c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(0, 0, W, 6);
+ c.fillStyle = "#1f2533"; c.beginPath(); c.roundRect(W - 70, 180, 26, 520, 13); c.fill();
+ fireworks(c, t, {n:5, y0:100, y1:420, size:.9});
+ const im = d.kid || sampleDrawing(), pw = 780, ph = 600, wob = Math.sin(t*1.4)*0.025, py = 610;
+ c.save(); c.translate(W/2, py); c.rotate(-0.03 + wob);
+ c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 26; c.shadowOffsetY = 10; c.fillStyle = "#fffdf7"; c.fillRect(-pw/2, -ph/2, pw, ph); c.shadowColor = "transparent";
+ const s = Math.min((pw - 40)/im.width, (ph - 40)/im.height), w = im.width*s, h = im.height*s; c.drawImage(im, -w/2, -h/2, w, h);
+ for (const [mx, col] of [[-pw/2 + 50, "#e8384f"], [pw/2 - 50, "#ffd34e"]]){ c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.arc(mx + 4, -ph/2 + 34, 34, 0, TAU); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(mx, -ph/2 + 28, 34, 0, TAU); c.fill(); c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(mx - 10, -ph/2 + 18, 10, 0, TAU); c.fill() }
+ c.restore();
+ const per = 2.4, k = Math.floor(t/per), e = t - k*per; burstAt(c, [210, 870, 540][k%3], [330, 360, 920][k%3], e, 190, k*5);
+ const cols = ["#ff5a4e","#ffd34e","#6fe3ff","#9dff8a","#ff8ad8"], txt = "HAPPY NEW YEAR 2027"; c.font = "700 70px Fredoka"; c.textAlign = "center";
+ let x = W/2 - c.measureText(txt).width/2; for (let i=0;i<txt.length;i++){ const ch = txt[i], cw = c.measureText(ch).width; c.fillStyle = cols[i % 5]; c.fillText(ch, x + cw/2, 150 - Math.abs(Math.sin(t*4 + i*0.5))*16); x += cw }
+ const end = words(c, d, 1150, "#fff", "600 40px Fredoka", 52, 900, 2, null); signoff(c, d, end, "#ffd34e", "600 36px Fredoka");
 }
 // envelope the receiver taps to open (e = 0 closed .. 1 fully open)
 function drawEnvelope(c, d, t, e){
@@ -672,7 +761,7 @@ function loop(now){
 function thumbs(){
  const tc = document.createElement("canvas"); tc.width = W; tc.height = H; const x = tc.getContext("2d");
  $("styles").innerHTML = STYLES.map((s,i) => `<button type="button" aria-pressed="${i===st.s}" aria-label="${s.name}" data-i="${i}"></button>`).join("");
- STYLES.forEach((s,i) => { draw(x, {s:i, to:"", m:s.msg, f:"", img:null, faces:st.faces, recap:st.recap}, s.id === "heads" ? 2.6 : s.id === "recap" ? 7.6 : 2.2); const im = new Image(); im.alt = ""; im.src = tc.toDataURL("image/jpeg", .6); const b = $("styles").children[i]; b.appendChild(im); if (s.paid && !hasTier("pass")){ const l = document.createElement("span"); l.className = "lock"; l.textContent = "PASS"; b.appendChild(l) } });
+ STYLES.forEach((s,i) => { draw(x, {s:i, to:"", m:s.msg, f:"", img:null, faces:st.faces, recap:st.recap}, s.id === "heads" ? 2.6 : s.id === "recap" ? 7.6 : s.id === "boom" ? 4.4 : 2.2); const im = new Image(); im.alt = ""; im.src = tc.toDataURL("image/jpeg", .6); const b = $("styles").children[i]; b.appendChild(im); const tag = s.paid && !hasTier("pass") ? "PASS" : s.isNew ? "NEW" : ""; if (tag){ const l = document.createElement("span"); l.className = "lock" + (tag === "NEW" ? " new" : ""); l.textContent = tag; b.appendChild(l) } });
 }
 const note = (t, ok) => { $("note").textContent = t; $("note").className = "note" + (ok ? " ok" : "") };
 function pick(i){
@@ -680,22 +769,25 @@ function pick(i){
  if (!st.m || st.m === old){ st.m = STYLES[i].msg; $("msg").value = st.m }
  [...$("styles").children].forEach((b,k) => b.setAttribute("aria-pressed", k === i));
  $("stylename").textContent = STYLES[i].name;
- $("photoBox").classList.toggle("on", STYLES[i].id === "photo"); $("facesBox").classList.toggle("on", STYLES[i].id === "heads"); $("recapBox").classList.toggle("on", STYLES[i].id === "recap");
+ $("photoBox").classList.toggle("on", STYLES[i].id === "photo"); $("facesBox").classList.toggle("on", STYLES[i].id === "heads"); $("recapBox").classList.toggle("on", STYLES[i].id === "recap"); $("kidBox").classList.toggle("on", STYLES[i].id === "kid");
  $("share").textContent = STYLES[i].link === false ? "Send my card as a video" : "Send my card";
  $("count").textContent = st.m.length + " / 160"; note(""); t0 = performance.now();
 }
 $("styles").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i) });
-const WISHES = [
- "Here's to 365 new chances to laugh, dance and be happy!",
- "12 grapes, 12 wishes, and every one of them is for you.",
- "Here's to all the little wins of 2026 and the big ones coming in 2027!",
- "Pyjamas, snacks and a cozy start to 2027. Happy New Year!",
- "I'm getting 365 buttons for 2027. It only has to make sense to me!",
- "My only resolution: more time with you in 2027.",
- "Thank you for trusting us this year. Here's to growing together in 2027."
-];
-$("wishes").innerHTML = WISHES.map((w,i) => `<button type="button" data-w="${i}">${w.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</button>`).join("");
-$("wishes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.m = WISHES[+b.dataset.w]; $("msg").value = st.m; $("count").textContent = st.m.length + " / 160" });
+const WISH_SETS = {
+ "Family": ["Here's to more Sunday dinners, more laughter and more time together in 2027.", "12 grapes, 12 wishes, and every one of them is for you.", "Miles apart, but counting down with you. Happy New Year!", "Thank you for every hug of 2026. Here's to 2027!", "Pyjamas, snacks and a cozy start to 2027. Happy New Year!"],
+ "Friends": ["Here's to 365 new chances to laugh, dance and be happy!", "Here's to all the little wins of 2026 and the big ones coming in 2027!", "I'm getting 365 buttons for 2027. It only has to make sense to me!", "Same plan as every year: more fun, fewer worries. Happy New Year!", "My only resolution: more time with you in 2027."],
+ "Colleagues": ["Thanks for making the hard days easier. Happy New Year, team!", "Here's to good coffee, short meetings and a brilliant 2027.", "It was a pleasure working with you this year. Happy New Year!", "Cheers to everything we built together in 2026!"],
+ "Clients": ["Thank you for trusting us this year. Here's to growing together in 2027.", "Thank you for a great year together. Wishing you success and good health in 2027.", "Your support made our year. Wishing you a happy and healthy 2027!", "Happy New Year from all of us. We look forward to seeing you in 2027."]
+};
+let wishSet = "Family";
+function wishUI(){
+ $("wtabs").innerHTML = Object.keys(WISH_SETS).map(k => `<button type="button" aria-pressed="${k === wishSet}" data-k="${k}">${k}</button>`).join("");
+ $("wishes").innerHTML = WISH_SETS[wishSet].map((w,i) => `<button type="button" data-w="${i}">${w.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</button>`).join("");
+}
+wishUI();
+$("wtabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wishSet = b.dataset.k; wishUI() });
+$("wishes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.m = WISH_SETS[wishSet][+b.dataset.w]; $("msg").value = st.m; $("count").textContent = st.m.length + " / 160" });
 $("msg").value = st.m;
 $("msg").addEventListener("input", e => { st.m = e.target.value; $("count").textContent = st.m.length + " / 160" });
 $("to").addEventListener("input", e => st.to = e.target.value);
@@ -728,11 +820,12 @@ $("share").addEventListener("click", async () => {
  if (STYLES[st.s].id === "photo"){ if (!st.img){ note("Add your photo first."); return } return makeVideo() }
  if (STYLES[st.s].id === "heads"){ if (!st.faces.length){ note("Add at least one face first."); return } return makeVideo() }
  if (STYLES[st.s].id === "recap"){ if (!st.recap.length){ note("Add your photos first (up to 5)."); return } return makeVideo() }
+ if (STYLES[st.s].id === "kid"){ if (!st.kid){ note("Add a photo of the drawing first."); return } return makeVideo() }
  const url = linkFor(), text = st.f + " made you a New Year card:";
  if (navigator.share){ try { await navigator.share({title:"Happy New Year 2027", text, url}); note("Sent. Send it to more people the same way.", true); return } catch(e){ if (e.name === "AbortError") return } }
  try { await navigator.clipboard.writeText(text + " " + url); note("Link copied. Paste it in WhatsApp, a text or an email.", true) } catch(e){ note("Copy this link and send it: " + url) }
 });
-$("video").addEventListener("click", () => hasTier("pass") ? makeVideo() : openUnlock("pass"));
+$("video").addEventListener("click", () => (hasTier("pass") || STYLES[st.s].id === "heads") ? makeVideo() : openUnlock("pass"));
 $("download").addEventListener("click", () => { const o = document.createElement("canvas"); o.width = W; o.height = H; draw(o.getContext("2d"), st, 2.2); o.toBlob(b => shareOrSave(b, "new-year-card-2027.png", "Picture saved. Send it from your photos."), "image/png") });
 $("preview").addEventListener("click", () => openShow({...st}, true));
 
@@ -764,7 +857,7 @@ if (new Date() >= new Date(PASS_END)) tier = "";
 function hasTier(k){ return k === "pass" ? (tier === "pass" || tier === "biz") : tier === "biz" }
 function passbar(){
  $("passbar").innerHTML = hasTier("pass") ? `<span>✓ <b>${tier === "biz" ? "Business pack" : "New Year Pass"}</b> unlocked. All cards and video downloads are yours until 15 January.</span>`
-  : `<span><b>New Year Pass · $3.99:</b> faces party, "My 2026 in 5 photos", your photo with fireworks, and video downloads.</span><button type="button" id="seePass">See what's inside</button>`;
+  : `<span><b>New Year Pass · $3.99:</b> "My 2026 in 5 photos", your child's drawing with fireworks, your photo with fireworks, and video downloads.</span><button type="button" id="seePass">See what's inside</button>`;
  const b = $("seePass"); if (b) b.onclick = () => openUnlock("pass");
 }
 $("buyPass").href = PASS_URL; $("buyBiz").href = BIZ_URL;
@@ -790,6 +883,7 @@ $("recapFile").addEventListener("change", e => {
  Promise.all(files.map(f => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = URL.createObjectURL(f) }))).then(ims => { ims.filter(Boolean).forEach(im => st.recap.push(im)); recapUI(); t0 = performance.now() });
 });
 function recapUI(){ $("recapList").innerHTML = ""; st.recap.forEach(im => { const x = new Image(); x.src = im.src; x.alt = ""; $("recapList").appendChild(x) }); $("recapClear").hidden = !st.recap.length; $("recapFile").disabled = st.recap.length >= 5 }
+$("kidFile").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { st.kid = im; t0 = performance.now() }; im.src = URL.createObjectURL(f) });
 $("recapClear").onclick = () => { st.recap = []; recapUI() };
 // business pack
 let bizRows = [];
