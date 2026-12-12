@@ -99,6 +99,9 @@ body.receiving #recv{display:block}
 .show .cta{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 .show .cta a{text-decoration:none;text-align:center;display:block}
 @media(max-width:600px){.prev{grid-template-columns:minmax(0,1fr)}.show .cta{grid-template-columns:minmax(0,1fr)}}
+.promo-note{background:#ff5a4e;color:#fff;border-radius:10px;padding:10px 14px;font:600 16px Fredoka,sans-serif;margin:0 0 12px}
+.promo-note b{background:#fff;color:#c9302c;border-radius:6px;padding:1px 7px;letter-spacing:1px}
+s.old{color:var(--soft);font-size:.6em;margin-right:6px}
 .lock.new{background:#ff5a4e;color:#fff}
 .wtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .wtabs button{font:600 14px Fredoka,sans-serif;background:transparent;color:#fff;border:2px solid #4a5d8a;border-radius:16px;padding:5px 12px;cursor:pointer}
@@ -189,7 +192,7 @@ dialog li{margin:4px 0}
   <div class="wrap show" id="passShow">
    <div class="top">
     <div><p class="step" style="margin:0 0 6px">New Year Pass</p><h2 style="margin:0">The cards people keep: their own photos, brought to life</h2></div>
-    <div class="price">$3.99<small>One payment · no subscription · until 15 Jan 2027</small></div>
+    <div class="price"><span class="pp">$3.99</span><small>One payment · no subscription · until 15 Jan 2027</small></div>
    </div>
    <div class="prev">
     <figure><canvas width="432" height="540" data-id="recap"></canvas><figcaption>My 2026 in 5 photos</figcaption></figure>
@@ -197,7 +200,8 @@ dialog li{margin:4px 0}
     <figure><canvas width="432" height="540" data-id="photo"></canvas><figcaption>Your photo with fireworks</figcaption></figure>
    </div>
    <p class="small" style="margin:0 0 14px;font-size:16px">Plus: download <b>any</b> card as a video for WhatsApp, Instagram and TikTok stories. Ecard memberships often cost $4.99 a month.</p>
-   <div class="cta"><a class="btn main" id="showBuy" href="#" target="_blank" rel="noopener">Get the New Year Pass · $3.99</a><button class="btn second" id="showCode" type="button">I have a code</button></div>
+   <p class="promo-note" data-code="NEWYEAR" hidden></p>
+   <div class="cta"><a class="btn main" id="showBuy" href="#" target="_blank" rel="noopener">Get the New Year Pass · <span class="pp">$3.99</span></a><button class="btn second" id="showCode" type="button">I have a code</button></div>
   </div>
   <div class="wrap panel biz" id="bizbox">
    <p class="step">Business pack</p>
@@ -216,7 +220,7 @@ dialog li{margin:4px 0}
 <dialog id="unlock">
  <h2 id="ulTitle">Unlock this card</h2>
  <div class="offer hi" id="offPass">
-  <div class="p">New Year Pass · $3.99</div>
+  <div class="p">New Year Pass · <span class="pp">$3.99</span></div>
   <ul>
    <li><b>Your child's drawing on the fridge:</b> fireworks burst around it. Grandparents love this one</li>
    <li><b>My 2026 in 5 photos:</b> your year flips by, then 2027 explodes</li>
@@ -225,10 +229,11 @@ dialog li{margin:4px 0}
    <li>Unlimited cards until 15 January 2027</li>
   </ul>
   <p class="small" style="margin:0">One payment. No account, no subscription. Ecard memberships often cost $4.99 a month.</p>
+  <p class="promo-note" data-code="NEWYEAR" hidden></p>
   <a class="btn main" id="buyPass" href="#" target="_blank" rel="noopener">Get the New Year Pass</a>
  </div>
  <div class="offer" id="offBiz">
-  <div class="p">Business pack · $9.99</div>
+  <div class="p">Business pack · <span class="pb">$9.99</span></div>
   <ul>
    <li>A personal card for up to 200 clients, each greeted by name</li>
    <li>Your business name as the sender, on all 6 styles</li>
@@ -236,6 +241,7 @@ dialog li{margin:4px 0}
    <li>Everything in the New Year Pass included</li>
   </ul>
   <p class="small" style="margin:0">For 200 clients, that's 5 cents a card.</p>
+  <p class="promo-note" data-code="NEWYEARBIZ" hidden></p>
   <a class="btn main" id="buyBiz" href="#" target="_blank" rel="noopener">Get the Business pack</a>
  </div>
  <label for="code">Already bought? Type your code</label>
@@ -274,6 +280,7 @@ const SITE = "https://new-year-card-maker.replit.app";
 const PASS_URL = "https://payhip.com/TheHouseIsAlive"; // New Year Pass product link
 const BIZ_URL = "https://payhip.com/TheHouseIsAlive";  // Business pack product link
 const PASS_END = "2027-01-16"; // codes stop working on this day
+const PROMO_START = "2026-12-26T00:00:00", PROMO_END = "2027-01-02T00:00:00"; // New Year week offer (local time of the visitor)
 const STORE = "https://payhip.com/TheHouseIsAlive";
 const PRODUCTS = [
  {name:"Press at Midnight!", line:"Your light switch becomes the New Year launch button, with a countdown and fireworks.", price:"$4.99", url:STORE},
@@ -891,9 +898,18 @@ if (new Date() >= new Date(PASS_END)) tier = "";
 function hasTier(k){ return k === "pass" ? (tier === "pass" || tier === "biz") : tier === "biz" }
 function passbar(){
  $("passbar").innerHTML = hasTier("pass") ? `<span>✓ <b>${tier === "biz" ? "Business pack" : "New Year Pass"}</b> unlocked. All cards and video downloads are yours until 15 January.</span>`
-  : `<span><b>Want your own photos in the card?</b> New Year Pass · $3.99: 2026 photo recap, your child's drawing, your photo, video downloads.</span><button type="button" id="seePass">See the Pass</button>`;
+  : `<span><b>Want your own photos in the card?</b> New Year Pass · <span class="pp">$3.99</span>: 2026 photo recap, your child's drawing, your photo, video downloads.</span><button type="button" id="seePass">See the Pass</button>`;
  const b = $("seePass"); if (b) b.onclick = () => $("passShow").scrollIntoView({behavior:"smooth", block:"start"});
  $("passShow").hidden = hasTier("pass");
+}
+function promoOn(){ const n = new Date(); return (n >= new Date(PROMO_START) && n < new Date(PROMO_END)) }
+function promo(){
+ if (!promoOn()) return;
+ document.querySelectorAll(".pp").forEach(e => e.innerHTML = '<s class="old">$3.99</s>$2.99');
+ document.querySelectorAll(".pb").forEach(e => e.innerHTML = '<s class="old">$9.99</s>$7.99');
+ const left = () => { const ms = new Date(PROMO_END) - new Date(); if (ms <= 0) return "last hours"; const d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5); return d ? d + " day" + (d > 1 ? "s" : "") + " " + h + " h left" : h + " h left" };
+ const paint = () => document.querySelectorAll(".promo-note").forEach(e => { e.hidden = false; e.innerHTML = `New Year week offer · ${left()} · type <b>${e.dataset.code}</b> at checkout` });
+ paint(); setInterval(paint, 60000);
 }
 $("buyPass").href = PASS_URL; $("buyBiz").href = BIZ_URL; $("showBuy").href = PASS_URL; $("showCode").onclick = () => openUnlock("pass");
 function openUnlock(k){
@@ -966,7 +982,7 @@ $("linksbar").innerHTML = `<span>More from The House Is Alive:</span>` + LINKS.m
 const imgsReady = Promise.all(FIZZ.map(i => new Promise(r => i.complete ? r() : (i.onload = r, i.onerror = r))));
 const fontsReady = Promise.all(["700 80px Fredoka","600 40px Fredoka","italic 500 50px Fraunces","700 80px Fraunces","400 40px 'DM Sans'","700 40px 'DM Sans'"].map(f => document.fonts.load(f).catch(() => 0)));
 Promise.all([imgsReady, fontsReady, sampleReady]).then(() => {
- thumbs(); pick(0); passbar(); bizUI();
+ thumbs(); pick(0); passbar(); bizUI(); promo();
  const d = readHash(); if (d){ Object.assign(st, {s:d.s, to:d.to, m:d.m, f:d.f}); $("msg").value = st.m; $("to").value = st.to; $("from").value = st.f; pick(d.s); openShow(d, false) }
  requestAnimationFrame(loop);
 });
