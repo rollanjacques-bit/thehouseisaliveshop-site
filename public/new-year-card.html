@@ -9,7 +9,7 @@
 <title>Free New Year Card Maker 2027: Moving Cards with Fireworks · The House Is Alive</title>
 <meta name="description" content="Free New Year card maker: moving cards with fireworks, dancing and confetti. Pick a style, write your wish, send it to everyone in 30 seconds. No sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Fredoka:wght@500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: New Year's Eve party, joyful, lots of colour and light
    IDEA a midnight party in a box: the card is a little live show (countdown, fireworks, dancing)
@@ -108,7 +108,9 @@ s.old{color:var(--soft);font-size:.6em;margin-right:6px}
 .promises b::before{content:"✓ ";color:#3ddc84}
 .promises span{font-size:15px;color:var(--soft)}
 @media(max-width:700px){.promises{grid-template-columns:minmax(0,1fr)}}
-.lock.new{background:#ff5a4e;color:#fff}
+.lock.new{background:#ff5a4e;color:#fff}.lock.wish{background:#ff8ad8;color:#2b0a1e}
+.wishes button.lk{background:transparent;border-style:dashed;color:#c9d3ea}.wishes button.lk:hover{border-color:#ff8ad8;color:#fff}
+.wishes button.more{background:#ff8ad8;color:#2b0a1e;border-color:#ff8ad8;font-weight:700}
 .wtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .wtabs button{font:600 14px Fredoka,sans-serif;background:transparent;color:#fff;border:2px solid #4a5d8a;border-radius:16px;padding:5px 12px;cursor:pointer}
 .wtabs button[aria-pressed=true]{background:var(--gold);color:#2b2420;border-color:var(--gold)}
@@ -230,6 +232,26 @@ dialog li{margin:4px 0}
 
 <dialog id="unlock">
  <h2 id="ulTitle">Unlock this card</h2>
+ <div class="offer hi" id="offWish" hidden>
+  <div class="p"><span id="wName">This design</span> · $1.49</div>
+  <ul>
+   <li>Send it to as many people as you want, with any wish</li>
+   <li>Download it as a picture or a video and use it however you like</li>
+   <li>Yours until 15 January 2027</li>
+  </ul>
+  <p class="small" style="margin:0">One paper card costs about $3.89 plus a stamp. No account, no subscription.</p>
+  <a class="btn main" id="buyWish" href="#" target="_blank" rel="noopener">Get this design</a>
+ </div>
+ <div class="offer" id="offWishAll" hidden>
+  <div class="p">All 5 Wish designs · $5.99</div>
+  <ul>
+   <li>Laugh out loud, Love letter, New dawn, Candlelight and Timeless gold</li>
+   <li>The right card for everyone on your list: friends, your love, family, a friend who had a hard year</li>
+   <li>Send, download as a picture or video, use them however you like until 15 January 2027</li>
+  </ul>
+  <p class="small" style="margin:0">One by one: $7.45. All 5 together: $5.99.</p>
+  <a class="btn main" id="buyWishAll" href="#" target="_blank" rel="noopener">Get all 5 designs</a>
+ </div>
  <div class="offer hi" id="offPass">
   <div class="p">New Year Pass · <span class="pp">$3.99</span></div>
   <ul>
@@ -249,7 +271,7 @@ dialog li{margin:4px 0}
    <li>A personal card for up to 200 clients, each greeted by name</li>
    <li>Your business name as the sender, on all 6 styles</li>
    <li>Copy each link or download the whole list</li>
-   <li>Everything in the New Year Pass included</li>
+   <li>Everything in the New Year Pass, and all 5 Wish designs, included</li>
   </ul>
   <p class="small" style="margin:0">For 200 clients, that's 5 cents a card.</p>
   <p class="promo-note" data-code="NEWYEARBIZ" hidden></p>
@@ -288,11 +310,13 @@ dialog li{margin:4px 0}
 {
 // ===== settings Alberto may change =====
 const SITE = "https://new-year-card-maker.replit.app";
+const STORE = "https://payhip.com/TheHouseIsAlive";
 const PASS_URL = "https://payhip.com/buy?link=6Uju0"; // New Year Pass product link
 const BIZ_URL = "https://payhip.com/buy?link=C9luo";  // Business pack product link
+// Wish designs: one Payhip product per design ($1.49) and one for all 5 ($5.99). Replace each link once the product exists.
+const WISH_URLS = {"w-funny":STORE, "w-love":STORE, "w-dawn":STORE, "w-candle":STORE, "w-classic":STORE, "all":STORE};
 const PASS_END = "2027-01-16"; // codes stop working on this day
 const PROMO_START = "2026-12-26T00:00:00", PROMO_END = "2027-01-02T00:00:00"; // New Year week offer (local time of the visitor)
-const STORE = "https://payhip.com/TheHouseIsAlive";
 const PRODUCTS = [
  {name:"Press at Midnight!", line:"Your light switch becomes the New Year launch button, with a countdown and fireworks.", price:"$4.99", url:STORE},
  {name:"Champagne Cork Rocket", line:"The bottle turns into a rocket for the countdown. Cork and cage stay free.", price:"$4.99", url:STORE},
@@ -304,13 +328,18 @@ const STYLES = [
  {id:"party", name:"Midnight dance party", msg:"Here's to dancing into 2027 together! Wishing you a year full of joy."},
  {id:"boom", name:"BOOM box: the gift shakes, then 2027 bursts out! (new)", msg:"Surprise! Wishing you a year full of good news and big smiles.", isNew:true},
  {id:"heads", name:"Faces party: your faces crash together at midnight!", msg:"From all of us: Happy New Year! Here's to a 2027 full of laughs.", link:false},
- {id:"recap", name:"My 2026 in 5 photos: your year flips by, then 2027 explodes (New Year Pass)", msg:"Thank you for being part of my 2026. Here's to an even better 2027!", link:false, paid:true},
- {id:"kid", name:"Your child's drawing on the fridge, with fireworks (New Year Pass)", msg:"Made with love for you. Happy New Year, from your little artist!", link:false, paid:true},
+ {id:"recap", name:"My 2026 in 5 photos: your year flips by, then 2027 explodes (New Year Pass)", msg:"Thank you for being part of my 2026. Here's to an even better 2027!", link:false, paid:"pass"},
+ {id:"kid", name:"Your child's drawing on the fridge, with fireworks (New Year Pass)", msg:"Made with love for you. Happy New Year, from your little artist!", link:false, paid:"pass"},
  {id:"fizz", name:"Fizz's party: fun for the family", msg:"Wishing you a year full of fun, laughter and little surprises!"},
  {id:"gold", name:"Golden toast: classic and elegant", msg:"Cheers to you! May 2027 bring health, joy and everything you've been hoping for."},
  {id:"house", name:"Funny house: even the house is dancing", msg:"Here's to a year where even the small things make you smile."},
  {id:"pro", name:"Professional: for clients and coworkers", msg:"Thank you for a great year together. Wishing you success and good health in 2027."},
- {id:"photo", name:"Your photo, with fireworks (New Year Pass)", msg:"Cheers to new memories in 2027!", link:false, paid:true}
+ {id:"photo", name:"Your photo, with fireworks (New Year Pass)", msg:"Cheers to new memories in 2027!", link:false, paid:"pass"},
+ {id:"w-funny", name:"Laugh out loud: your words bounce in (Wish card)", msg:"Ordering pizza at 11:55 so I can tell the driver: \"Finally! I ordered this LAST YEAR.\"", paid:"wish"},
+ {id:"w-love", name:"Love letter: gold script and floating hearts (Wish card)", msg:"I don't need fireworks at midnight. I have you.", paid:"wish"},
+ {id:"w-dawn", name:"New dawn: the sun rises on your words (Wish card)", msg:"365 new pages. You get to write every one of them.", paid:"wish"},
+ {id:"w-candle", name:"Candlelight: a calm blessing (Wish card)", msg:"Many blessings for the year ahead, for you and all those you love.", paid:"wish"},
+ {id:"w-classic", name:"Timeless gold: classic and elegant (Wish card)", msg:"\"Ring out the old, ring in the new.\" Alfred Tennyson. Happy New Year!", paid:"wish"}
 ];
 const W = 1080, H = 1350, INK = "#2B2420", TAU = Math.PI*2;
 const $ = id => document.getElementById(id);
@@ -394,6 +423,10 @@ function dancer(c, x, base, s, t, ph, col, sparkler){
 function panel(c, x, y, w, h, fill){ c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, 28); c.fill() }
 function words(c, d, cy, color, font, lh, maxW, maxLines, box){
  c.font = font; c.textAlign = "center";
+ // long wishes: shrink the text until it fits, never cut it
+ const m0 = /(\d+)px/.exec(font), px0 = m0 ? +m0[1] : 40; let px = px0;
+ while (countLines(c, d.m, maxW) > maxLines && px > px0*0.8){ px -= 2; font = font.replace(/\d+px/, px + "px"); c.font = font }
+ if (px < px0){ lh = lh*px/px0; maxLines = Math.max(maxLines, countLines(c, d.m, maxW)) }
  const n = Math.min(maxLines, countLines(c, d.m, maxW)) + (d.to ? 1 : 0) + (d.f ? 1.2 : 0), hgt = n*lh;
  let y = cy - hgt/2 + lh*0.8;
  if (box) panel(c, (W-maxW)/2 - 40, cy - hgt/2 - 30, maxW + 80, hgt + 50, box);
@@ -547,9 +580,9 @@ function draw(c, d, t){
   shimmer(c, "2027", W/2, 410, "700 230px Fraunces", "#d9a640", t+1.2, 500);
   const ch = t % 6; for (let k=0;k<12;k++){ const lit = ch > k*0.33, all = ch > 4.1 && Math.floor(t*6) % 2; const x = 210 + k*60; c.fillStyle = lit ? (all ? "#ffffff" : "#ffe08a") : "#5a4520"; c.beginPath(); c.arc(x, 470, lit ? 11 : 7, 0, TAU); c.fill(); if (lit){ c.fillStyle = "rgba(255,224,138,.22)"; c.beginPath(); c.arc(x, 470, 24, 0, TAU); c.fill() } }
   const cyc = t % 2.4, k = cyc < 1.2 ? cyc/1.2 : (2.4-cyc)/1.2, ease = k*k*(3-2*k), tilt = 0.32 - ease*0.22;
-  flute(c, W/2 - 120 + ease*40, 820, tilt, t, 0); flute(c, W/2 + 120 - ease*40, 820, -tilt, t, 1);
+  flute(c, W/2 - 120 + ease*40, 790, tilt, t, 0); flute(c, W/2 + 120 - ease*40, 790, -tilt, t, 1);
   if (cyc > 1.05 && cyc < 1.7){ const e = (cyc-1.05)/0.65; c.save(); c.globalCompositeOperation = "lighter"; for (let i=0;i<26;i++){ const a = -Math.PI/2 + (h1(i)-.5)*2.6, r = 30 + e*190*h1(i+5); c.globalAlpha = 1-e; c.fillStyle = i%2 ? "#fff3cf" : "#ffd36b"; c.beginPath(); c.arc(W/2 + Math.cos(a)*r, 560 + Math.sin(a)*r + e*e*60, 5, 0, TAU); c.fill() } c.restore() }
-  const end = words(c, d, 1100, "#f6e7c1", "italic 500 46px Fraunces", 60, 820, 3, null);
+  const end = words(c, d, 1120, "#f6e7c1", "italic 500 46px Fraunces", 60, 820, 3, null);
   signoff(c, d, end, "#e9c46a", "600 36px 'DM Sans'");
  }
  if (id === "house"){
@@ -635,8 +668,129 @@ function draw(c, d, t){
  if (id === "recap") drawRecap(c, d, t);
  if (id === "boom") drawBoom(c, d, t);
  if (id === "kid") drawKid(c, d, t);
+ if (id.startsWith("w-")) drawWish(c, d, t, id);
  c.restore();
 }
+// ===== Wish cards: the words are the star, the look follows the tone =====
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const ease = v => 1 - Math.pow(1 - v, 3);
+function mixHex(a, b, k){ const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)), x = p(a), y = p(b); return "rgb(" + x.map((v,i) => Math.round(v + (y[i]-v)*k)).join(",") + ")" }
+function heart(c, x, y, s){ c.beginPath(); c.moveTo(x, y + s*0.3); c.bezierCurveTo(x, y, x - s*0.5, y - s*0.05, x - s*0.5, y + s*0.32); c.bezierCurveTo(x - s*0.5, y + s*0.62, x - s*0.1, y + s*0.78, x, y + s); c.bezierCurveTo(x + s*0.1, y + s*0.78, x + s*0.5, y + s*0.62, x + s*0.5, y + s*0.32); c.bezierCurveTo(x + s*0.5, y - s*0.05, x, y, x, y + s*0.3); c.closePath(); c.fill() }
+// lays out the wish and shows it word by word; returns where the text ends and when the last word lands
+function reveal(c, d, cy, o, t){
+ let size = o.size; const F = n => o.fam.replace("#", n);
+ for (; size > o.min; size -= 2){ c.font = F(size); if (countLines(c, d.m, o.maxW) <= o.maxLines) break }
+ c.font = F(size); const lh = size*1.3, ws = d.m.split(/\s+/).filter(Boolean), lines = []; let cur = [];
+ for (const w of ws){ if (c.measureText([...cur, w].join(" ")).width > o.maxW && cur.length){ lines.push(cur); cur = [w] } else cur.push(w) }
+ if (cur.length) lines.push(cur);
+ const L = lines.slice(0, o.maxLines), total = (d.to ? lh : 0) + L.length*lh; let y = cy - total/2 + lh*0.75;
+ c.textAlign = "center";
+ if (d.to){ c.save(); c.globalAlpha = clamp01((t - o.start + 0.5)/0.5); c.font = F(Math.round(size*0.86)); c.fillStyle = o.toColor || o.color; if (o.shadow){ c.shadowColor = o.shadow; c.shadowBlur = 16 } c.fillText("Dear " + d.to + ",", W/2, y); c.restore(); y += lh }
+ const sp = c.measureText(" ").width; let k = 0;
+ for (const line of L){
+  let x = W/2 - c.measureText(line.join(" ")).width/2;
+  for (const w of line){
+   const ww = c.measureText(w).width, e = clamp01((t - o.start - k*o.per)/0.5);
+   if (e > 0){ c.save(); c.translate(x + ww/2, y);
+    if (o.mode === "bounce"){ const q = ease(e); c.translate(0, -(1-q)*140 + Math.sin(e*Math.PI)*-18); c.rotate((h1(k+3) - .5)*0.5*(1-e) + (h1(k+9) - .5)*0.07); const b = 1 + 0.35*Math.sin(e*Math.PI); c.scale(b, b) }
+    else { c.globalAlpha = e; c.translate(0, (1-ease(e))*26) }
+    if (o.shadow){ c.shadowColor = o.shadow; c.shadowBlur = 16 }
+    if (o.stroke){ c.lineJoin = "round"; c.lineWidth = o.stroke[1]; c.strokeStyle = o.stroke[0]; c.font = F(size); c.strokeText(w, 0, 0) }
+    c.fillStyle = typeof o.color === "function" ? o.color(k) : o.color; c.font = F(size); c.fillText(w, 0, 0); c.restore() }
+   x += ww + sp; k++ }
+  y += lh }
+ return {y, done: o.start + Math.max(0, k-1)*o.per + 0.5};
+}
+function wsign(c, d, r, pre, color, font, t, gap){ if (!d.f) return; c.save(); c.globalAlpha = clamp01((t - r.done)/0.7); c.font = font; c.fillStyle = color; c.textAlign = "center"; c.fillText(pre + d.f, W/2, r.y + (gap || 20)); c.restore() }
+function laughFace(c, x, y, r, t){
+ const j = Math.sin(t*TAU*2.2)*0.08;
+ c.save(); c.translate(x, y); c.rotate(j); c.scale(1 + Math.abs(Math.sin(t*TAU*2.2))*0.05, 1 - Math.abs(Math.sin(t*TAU*2.2))*0.04);
+ c.fillStyle = "#ff4f7b"; c.strokeStyle = "#fff"; c.lineWidth = 14; c.beginPath(); c.ellipse(0, 0, r*0.86, r, 0, 0, TAU); c.fill(); c.stroke();
+ c.strokeStyle = "#1b2a4a"; c.lineWidth = 11; c.lineCap = "round";
+ for (const s of [-1, 1]){ c.beginPath(); c.arc(s*r*0.33, -r*0.22, r*0.16, Math.PI*1.1, Math.PI*1.9); c.stroke() }
+ c.fillStyle = "#1b2a4a"; c.beginPath(); c.moveTo(-r*0.5, r*0.08); c.quadraticCurveTo(0, r*0.95, r*0.5, r*0.08); c.closePath(); c.fill();
+ c.fillStyle = "#ff9fb4"; c.beginPath(); c.ellipse(0, r*0.48, r*0.22, r*0.12, 0, 0, TAU); c.fill();
+ c.fillStyle = "#6fd3ff"; for (const s of [-1, 1]){ const f = (t*1.6 + (s > 0 ? .5 : 0)) % 1; c.globalAlpha = 1 - f; c.beginPath(); c.ellipse(s*(r*0.62 + f*40), -r*0.05 + f*40 - Math.sin(f*Math.PI)*30, 12, 17, s*0.5, 0, TAU); c.fill() } c.globalAlpha = 1;
+ c.restore();
+}
+function decoCorner(c, x, y, sx, sy, col){ c.save(); c.translate(x, y); c.scale(sx, sy); c.strokeStyle = col; c.lineWidth = 3;
+ for (let i=1;i<=3;i++){ c.beginPath(); c.arc(0, 0, 26*i, 0, Math.PI/2); c.stroke() }
+ for (let i=0;i<=6;i++){ const a = i/6*Math.PI/2; c.beginPath(); c.moveTo(Math.cos(a)*84, Math.sin(a)*84); c.lineTo(Math.cos(a)*120, Math.sin(a)*120); c.stroke() }
+ c.restore() }
+function drawWish(c, d, t, id){
+ if (id === "w-funny"){
+  c.fillStyle = "#ffd23f"; c.fillRect(0, 0, W, H);
+  c.save(); c.translate(W/2, 330); c.rotate(t*0.22); for (let i=0;i<24;i++){ c.fillStyle = i%2 ? "#ffc21a" : "#ffe27a"; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 1700, i/24*TAU, (i+1)/24*TAU); c.closePath(); c.fill() } c.restore();
+  confetti(c, t, 46, ["#ff4f7b","#2ec4b6","#3a86ff","#ffffff","#8338ec"], 31);
+  const T = "HAPPY NEW YEAR", cols = ["#ff4f7b","#3a86ff","#2ec4b6","#8338ec"]; c.font = "700 84px Fredoka"; c.textAlign = "left"; c.lineJoin = "round";
+  let x = W/2 - c.measureText(T).width/2;
+  for (let i=0;i<T.length;i++){ const ch = T[i], w = c.measureText(ch).width, dy = Math.sin(t*6 + i*0.55)*12; if (ch !== " "){ c.lineWidth = 14; c.strokeStyle = "#fff"; c.strokeText(ch, x, 130 + dy); c.fillStyle = cols[i%4]; c.fillText(ch, x, 130 + dy) } x += w }
+  c.font = "700 250px Fredoka"; const dg = ["2","0","2","7"], dw = dg.map(g => g === "0" ? 210 : c.measureText(g).width), tw = dw.reduce((a,b) => a+b, 0) + 3*16; x = W/2 - tw/2;
+  dg.forEach((g,i) => { const cx = x + dw[i]/2; if (g === "0") laughFace(c, cx, 330, 112, t); else { c.save(); c.translate(cx, 420); c.rotate(Math.sin(t*5 + i)*0.08); c.textAlign = "center"; c.lineWidth = 16; c.strokeStyle = "#fff"; c.strokeText(g, 0, 0); c.fillStyle = "#1b2a4a"; c.fillText(g, 0, 0); c.restore() } x += dw[i] + 16 });
+  c.save(); c.translate(W/2, 905); c.rotate(-0.012); c.fillStyle = "rgba(0,0,0,.12)"; c.beginPath(); c.roundRect(-462, -335, 940, 690, 36); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.roundRect(-470, -345, 940, 690, 36); c.fill(); c.restore();
+  const r = reveal(c, d, 865, {fam:"600 #px Fredoka", size:62, min:34, maxW:820, maxLines:6, color:"#1b2a4a", toColor:"#ff4f7b", start:.5, per:.17, mode:"bounce"}, t);
+  wsign(c, d, r, "From ", "#ff4f7b", "700 46px Fredoka", t);
+ }
+ if (id === "w-love"){
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2a0616"); g.addColorStop(.5, "#6e1530"); g.addColorStop(1, "#b8364f"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save(); c.globalCompositeOperation = "lighter"; for (let i=0;i<26;i++){ c.fillStyle = "rgba(255,170,190," + (0.04 + 0.05*Math.abs(Math.sin(t*0.6 + i))).toFixed(3) + ")"; c.beginPath(); c.arc(h1(i+40)*W, h1(i+41)*H, 20 + h1(i+42)*70, 0, TAU); c.fill() } c.restore();
+  c.save(); const p = 1 + 0.035*Math.sin(t*TAU*1.1); c.translate(W/2, 520); c.scale(p, p); c.fillStyle = "rgba(255,90,120,.16)"; heart(c, 0, 0, 640); c.restore();
+  for (let i=0;i<16;i++){ const x = h1(i+60)*W + Math.sin(t*1.2 + i)*30, y = H + 80 - ((t*(60 + h1(i)*50) + h1(i+7)*1500) % (H + 200)), s = 26 + h1(i+5)*40; c.fillStyle = i%3 ? "rgba(255,120,150,.55)" : "rgba(242,193,78,.75)"; heart(c, x, y, s) }
+  c.save(); c.shadowColor = "rgba(255,200,120,.6)"; c.shadowBlur = 22; shimmer(c, "Happy New Year", W/2, 230, "400 140px 'Great Vibes'", "#f2c14e", t); c.restore();
+  c.fillStyle = "#ffe9c9"; c.font = "italic 500 66px Fraunces"; c.textAlign = "center"; c.fillText("2027", W/2, 325);
+  const r = reveal(c, d, 820, {fam:"italic 500 #px Fraunces", size:64, min:36, maxW:840, maxLines:6, color:"#fff4e6", toColor:"#f2c14e", start:.7, per:.15, mode:"fade", shadow:"rgba(40,0,10,.6)"}, t);
+  wsign(c, d, r, "With love, ", "#f2c14e", "400 80px 'Great Vibes'", t, 40);
+ }
+ if (id === "w-dawn"){
+  const k = ease(clamp01(t/3.8)), g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, mixHex("#0b1636", "#3d6fb6", k)); g.addColorStop(.55, mixHex("#1d2b5a", "#ff9e6b", k)); g.addColorStop(1, mixHex("#2a2f5e", "#ffd98a", k)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha = 1 - k; stars(c, t, 60, 760, 9); c.restore();
+  const sy = 1180 - k*250; c.save(); c.globalCompositeOperation = "lighter";
+  const gl = c.createRadialGradient(W/2, sy, 40, W/2, sy, 620); gl.addColorStop(0, "rgba(255,236,170," + (0.5*k).toFixed(2) + ")"); gl.addColorStop(1, "rgba(255,170,90,0)"); c.fillStyle = gl; c.fillRect(0, 0, W, H);
+  c.translate(W/2, sy); c.rotate(t*0.06); for (let i=0;i<18;i++){ c.rotate(TAU/18); c.fillStyle = "rgba(255,240,190," + (0.07*k).toFixed(3) + ")"; c.beginPath(); c.moveTo(0, 0); c.lineTo(-40, -900); c.lineTo(40, -900); c.closePath(); c.fill() } c.restore();
+  c.fillStyle = "#fff4c4"; c.beginPath(); c.arc(W/2, sy, 150, 0, TAU); c.fill();
+  const hill = (base, amp, ph, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, H); for (let x=0;x<=W;x+=20) c.lineTo(x, base + Math.sin(x/170 + ph)*amp + Math.sin(x/61 + ph*2)*amp*0.25); c.lineTo(W, H); c.closePath(); c.fill() };
+  hill(1080, 40, 1.2, mixHex("#1b1f45", "#7a4a6e", k)); hill(1170, 34, 3.1, mixHex("#12142e", "#4a2f52", k));
+  if (k > .4) for (let i=0;i<4;i++){ const bx = ((t*70 + i*260) % (W + 200)) - 100, by = 880 + i*30 + Math.sin(t*2 + i)*10, f = Math.sin(t*9 + i)*14; c.strokeStyle = "rgba(40,30,60,.7)"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(bx - 22, by - f); c.quadraticCurveTo(bx - 10, by - 6, bx, by); c.quadraticCurveTo(bx + 10, by - 6, bx + 22, by - f); c.stroke() }
+  c.save(); c.shadowColor = "rgba(0,0,30,.45)"; c.shadowBlur = 18; c.fillStyle = "#fff"; c.font = "700 70px Fraunces"; c.textAlign = "center"; c.fillText("Happy New Year", W/2, 150); c.restore();
+  shimmer(c, "2027", W/2, 330, "700 190px Fraunces", "#ffe7a8", t);
+  const r = reveal(c, d, 600, {fam:"600 #px Fraunces", size:60, min:36, maxW:860, maxLines:6, color:"#ffffff", start:1.2, per:.16, mode:"fade", shadow:"rgba(30,10,60,.95)"}, t);
+  wsign(c, d, r, "From ", "#4a2350", "italic 600 50px Fraunces", t, 30);
+ }
+ if (id === "w-candle"){
+  const fl = 1 + Math.sin(t*11)*0.03 + Math.sin(t*17.3)*0.02, g = c.createRadialGradient(W/2, 1000, 60, W/2, 1000, 1150*fl);
+  g.addColorStop(0, "#6a4012"); g.addColorStop(.45, "#2a1808"); g.addColorStop(1, "#0d0703"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save(); c.globalCompositeOperation = "lighter"; for (let i=0;i<46;i++){ const y = H - ((t*(18 + h1(i)*30) + h1(i+3)*H) % H), x = h1(i+11)*W + Math.sin(t*0.8 + i)*20; c.fillStyle = "rgba(255,210,120," + (0.25 + 0.5*Math.abs(Math.sin(t*2 + i))).toFixed(2) + ")"; c.beginPath(); c.arc(x, y, 1.5 + h1(i+5)*2.5, 0, TAU); c.fill() }
+  const gl = c.createRadialGradient(W/2, 990, 10, W/2, 990, 300*fl); gl.addColorStop(0, "rgba(255,200,110,.55)"); gl.addColorStop(1, "rgba(255,150,60,0)"); c.fillStyle = gl; c.fillRect(0, 600, W, H); c.restore();
+  const cg = c.createLinearGradient(W/2 - 80, 0, W/2 + 80, 0); cg.addColorStop(0, "#d8c49c"); cg.addColorStop(.45, "#fbf2de"); cg.addColorStop(1, "#c9b183"); c.fillStyle = cg; c.fillRect(W/2 - 80, 1060, 160, 300);
+  c.fillStyle = "#fbf2de"; c.beginPath(); c.ellipse(W/2, 1060, 80, 16, 0, 0, TAU); c.fill(); c.beginPath(); c.ellipse(W/2 + 46, 1075, 12, 34, 0, 0, TAU); c.fill();
+  c.strokeStyle = "#2a1a0c"; c.lineWidth = 5; c.beginPath(); c.moveTo(W/2, 1058); c.lineTo(W/2, 1030); c.stroke();
+  const sw = Math.sin(t*3.1)*6 + Math.sin(t*7.7)*3, fh = 110*fl;
+  c.save(); c.translate(W/2, 1032);
+  const fg = c.createRadialGradient(0, -30, 4, 0, -30, 70); fg.addColorStop(0, "#fffef2"); fg.addColorStop(.35, "#ffe38a"); fg.addColorStop(.8, "#ff9a2e"); fg.addColorStop(1, "rgba(255,120,30,0)");
+  c.fillStyle = fg; c.beginPath(); c.moveTo(0, 6); c.bezierCurveTo(30, -10, 26, -fh*0.55, sw, -fh); c.bezierCurveTo(-26, -fh*0.55, -30, -10, 0, 6); c.fill();
+  c.fillStyle = "rgba(90,140,255,.55)"; c.beginPath(); c.ellipse(0, -4, 9, 14, 0, 0, TAU); c.fill(); c.restore();
+  c.fillStyle = "#f6d58a"; c.font = "italic 500 76px Fraunces"; c.textAlign = "center"; c.fillText("Happy New Year", W/2, 150);
+  shimmer(c, "2027", W/2, 300, "700 150px Fraunces", "#e8b85a", t, 380);
+  c.strokeStyle = "rgba(246,213,138,.6)"; c.lineWidth = 2; c.beginPath(); c.moveTo(W/2 - 160, 350); c.lineTo(W/2 + 160, 350); c.stroke();
+  const r = reveal(c, d, 640, {fam:"500 #px Fraunces", size:56, min:34, maxW:840, maxLines:6, color:"#fbf1dc", toColor:"#f6d58a", start:.8, per:.2, mode:"fade", shadow:"rgba(0,0,0,.6)"}, t);
+  wsign(c, d, r, "With blessings, ", "#f6d58a", "400 68px 'Great Vibes'", t, 36);
+ }
+ if (id === "w-classic"){
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b1630"); g.addColorStop(1, "#182c55"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i=0;i<46;i++){ const a = Math.max(0, Math.sin(t*2.2 + i*1.7)); c.fillStyle = "rgba(242,193,78," + (0.15 + 0.7*a).toFixed(2) + ")"; const x = 80 + h1(i+70)*920, y = 80 + h1(i+71)*1190, s = 2 + a*5; c.beginPath(); c.moveTo(x, y - s*2); c.lineTo(x + s*0.5, y); c.lineTo(x, y + s*2); c.lineTo(x - s*0.5, y); c.closePath(); c.fill(); c.beginPath(); c.moveTo(x - s*2, y); c.lineTo(x, y + s*0.5); c.lineTo(x + s*2, y); c.lineTo(x, y - s*0.5); c.closePath(); c.fill() }
+  const gg = c.createLinearGradient(0, 0, W, H); gg.addColorStop(0, "#b8862f"); gg.addColorStop(.5, "#f7d985"); gg.addColorStop(1, "#b8862f");
+  c.strokeStyle = gg; c.lineWidth = 5; c.strokeRect(40, 40, W - 80, H - 80); c.lineWidth = 1.5; c.strokeRect(58, 58, W - 116, H - 116);
+  decoCorner(c, 58, 58, 1, 1, "#e2b85a"); decoCorner(c, W - 58, 58, -1, 1, "#e2b85a"); decoCorner(c, 58, H - 58, 1, -1, "#e2b85a"); decoCorner(c, W - 58, H - 58, -1, -1, "#e2b85a");
+  c.save(); c.shadowColor = "rgba(247,217,133,.5)"; c.shadowBlur = 20; shimmer(c, "Happy New Year", W/2, 270, "400 116px 'Great Vibes'", "#e9bf62", t); c.restore();
+  shimmer(c, "2 0 2 7", W/2, 440, "700 130px Fraunces", "#d9a845", t, 420);
+  c.strokeStyle = "#e2b85a"; c.lineWidth = 2; c.beginPath(); c.moveTo(W/2 - 220, 505); c.lineTo(W/2 - 24, 505); c.moveTo(W/2 + 24, 505); c.lineTo(W/2 + 220, 505); c.stroke();
+  c.fillStyle = "#e2b85a"; c.beginPath(); c.moveTo(W/2, 491); c.lineTo(W/2 + 14, 505); c.lineTo(W/2, 519); c.lineTo(W/2 - 14, 505); c.closePath(); c.fill();
+  const r = reveal(c, d, 820, {fam:"italic 500 #px Fraunces", size:58, min:34, maxW:820, maxLines:6, color:"#f3ead8", toColor:"#e9bf62", start:.7, per:.14, mode:"fade", shadow:"rgba(0,0,0,.4)"}, t);
+  wsign(c, d, r, "With warm wishes, ", "#e9bf62", "400 70px 'Great Vibes'", t, 40);
+ }
+}
+
 // "My 2026 in 5 photos": photos flip in one by one, then 2026 turns into 2027 with a boom
 const RECAP_SAMPLE = [["#ffcf6b","☀️"],["#ff8fb1","🎂"],["#7fd6ff","🏖️"],["#a8e6a1","🐶"],["#c8a8ff","🎉"]];
 function drawRecap(c, d, t){
@@ -813,33 +967,52 @@ function loop(now){
 function thumbs(){
  const tc = document.createElement("canvas"); tc.width = W; tc.height = H; const x = tc.getContext("2d");
  $("styles").innerHTML = STYLES.map((s,i) => `<button type="button" aria-pressed="${i===st.s}" aria-label="${s.name}" data-i="${i}"></button>`).join("");
- STYLES.forEach((s,i) => { draw(x, {s:i, to:"", m:s.msg, f:"", img:null, faces:st.faces, recap:st.recap}, s.id === "heads" ? 2.6 : s.id === "recap" ? 7.6 : s.id === "boom" ? 4.4 : 2.2); const im = new Image(); im.alt = ""; im.src = tc.toDataURL("image/jpeg", .6); const b = $("styles").children[i]; b.appendChild(im); const tag = s.paid && !hasTier("pass") ? "PASS" : s.isNew ? "NEW" : ""; if (tag){ const l = document.createElement("span"); l.className = "lock" + (tag === "NEW" ? " new" : ""); l.textContent = tag; b.appendChild(l) } if (!s.paid){ const fr = document.createElement("span"); fr.className = "free"; fr.textContent = "FREE"; b.appendChild(fr) } });
+ STYLES.forEach((s,i) => { draw(x, {s:i, to:"", m:s.msg, f:"", img:null, faces:st.faces, recap:st.recap}, s.id === "heads" ? 2.6 : s.id === "recap" ? 7.6 : s.id === "boom" ? 4.4 : s.id.startsWith("w-") ? 7 : 2.2); const im = new Image(); im.alt = ""; im.src = tc.toDataURL("image/jpeg", .6); const b = $("styles").children[i]; b.appendChild(im); const tag = !ownsStyle(s) ? (s.paid === "wish" ? "$1.49" : "PASS") : s.isNew ? "NEW" : ""; if (tag){ const l = document.createElement("span"); l.className = "lock" + (tag === "NEW" ? " new" : tag === "$1.49" ? " wish" : ""); l.textContent = tag; b.appendChild(l) } if (!s.paid){ const fr = document.createElement("span"); fr.className = "free"; fr.textContent = "FREE"; b.appendChild(fr) } });
 }
 const note = (t, ok) => { $("note").textContent = t; $("note").className = "note" + (ok ? " ok" : "") };
 function pick(i){
  const old = STYLES[st.s].msg; st.s = i;
  if (!st.m || st.m === old){ st.m = STYLES[i].msg; $("msg").value = st.m }
  [...$("styles").children].forEach((b,k) => b.setAttribute("aria-pressed", k === i));
- $("stylename").innerHTML = (STYLES[i].paid ? '<span class="tag p">NEW YEAR PASS</span>' : '<span class="tag f">FREE</span>') + esc(STYLES[i].name.replace(" (New Year Pass)", "").replace(" (new)", ""));
+ $("stylename").innerHTML = (STYLES[i].paid === "wish" ? '<span class="tag p" style="background:#ff8ad8">WISH DESIGN · $1.49</span>' : STYLES[i].paid ? '<span class="tag p">NEW YEAR PASS</span>' : '<span class="tag f">FREE</span>') + esc(STYLES[i].name.replace(" (New Year Pass)", "").replace(" (Wish card)", "").replace(" (new)", ""));
  $("photoBox").classList.toggle("on", STYLES[i].id === "photo"); $("facesBox").classList.toggle("on", STYLES[i].id === "heads"); $("recapBox").classList.toggle("on", STYLES[i].id === "recap"); $("kidBox").classList.toggle("on", STYLES[i].id === "kid");
- $("share").textContent = STYLES[i].paid && !hasTier("pass") ? "Send my card (New Year Pass)" : STYLES[i].link === false ? "Send my card as a video · free" : "Send my card · free";
+ $("share").textContent = !ownsStyle(STYLES[i]) ? (STYLES[i].paid === "wish" ? "Send my card (this design · $1.49)" : "Send my card (New Year Pass)") : STYLES[i].paid === "wish" ? "Send my card" : STYLES[i].link === false ? "Send my card as a video · free" : "Send my card · free";
  $("count").textContent = st.m.length + " / 160"; note(""); t0 = performance.now();
 }
 $("styles").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(+b.dataset.i) });
 const WISH_SETS = {
+ "Funny": ["Ordering pizza at 11:55 so I can tell the driver: \"Finally! I ordered this LAST YEAR.\"", "New Year's Eve as a parent: we toast at 7 pm and call it London time.", "I'm not saying I ate a lot over the holidays, but my jeans just asked for a new year too.", "Thanks for being my friend for another year. You know too much now, so you can't leave.", "New year, same group chat, same person who never answers. Hi. It's you.",
+  "New year, new me? No. Same me, new password I'll forget by February.", "My goal for 2027 is to lose 10 pounds. Only 15 to go.", "Stay up till midnight. Backup plan: say I did. Backup-backup plan: pay the kids to say I did.", "I'll be writing 2026 on everything until March. Some traditions you just keep.", "At midnight I'll kiss the most important person in my life: whoever is holding the snacks.", "New Year's Eve with a newborn: we didn't stay up till midnight, we stayed up till 4. That counts double.", "My resolution is to learn what the grandkids mean by \"no cap.\" Still no idea. Happy New Year!", "Office resolution for 2027: fewer meetings. I've scheduled a meeting to discuss it.", "Another year of you stealing the blanket. I love you anyway. Mostly.", "My resolution: annoy you less. Realistic goal: annoy you more efficiently.", "May all your problems last as long as my gym membership."],
  "Family": ["Here's to more Sunday dinners, more laughter and more time together in 2027.", "12 grapes, 12 wishes, and every one of them is for you.", "Miles apart, but counting down with you. Happy New Year!", "Thank you for every hug of 2026. Here's to 2027!", "Pyjamas, snacks and a cozy start to 2027. Happy New Year!"],
  "Friends": ["Here's to 365 new chances to laugh, dance and be happy!", "Here's to all the little wins of 2026 and the big ones coming in 2027!", "I'm getting 365 buttons for 2027. It only has to make sense to me!", "Same plan as every year: more fun, fewer worries. Happy New Year!", "My only resolution: more time with you in 2027."],
+ "Love": ["I don't need fireworks at midnight. I have you.", "Another year of waking up next to my favorite person. Happy New Year, my love.",
+  "Of all the years I've lived, the ones with you are my favorites. Here's to one more.", "New year, same promise: it's you, always.", "My only resolution: love you a little more every day of 2027."],
+ "Encouraging": ["365 new pages. You get to write every one of them.", "Whatever last year asked of you, you made it. That's worth celebrating.",
+  "You don't need a new you. Just more of the brave one already in there.", "Small steps still move you forward. Here's to a year of small brave steps.", "May 2027 be kinder to you than you dared to hope.", "Last year was heavy. You carried it anyway. Let this one be lighter.", "Not every year is a good one. But you're still here, and that's how new chapters begin.", "I'm proud of you for getting through it. Here's to softer days."],
+ "Faith": ["\"Behold, I will do a new thing.\" Isaiah 43:19. Happy New Year!", "Many blessings for the year ahead, for you and all those you love.",
+  "\"His compassions fail not. They are new every morning.\" Lamentations 3:22-23", "Wishing you a year full of grace, peace and answered prayers.", "May God bless every step you take in 2027."],
  "Colleagues": ["Thanks for making the hard days easier. Happy New Year, team!", "Here's to good coffee, short meetings and a brilliant 2027.", "It was a pleasure working with you this year. Happy New Year!", "Cheers to everything we built together in 2026!"],
- "Clients": ["Thank you for trusting us this year. Here's to growing together in 2027.", "Thank you for a great year together. Wishing you success and good health in 2027.", "Your support made our year. Wishing you a happy and healthy 2027!", "Happy New Year from all of us. We look forward to seeing you in 2027."]
+ "Clients": ["Thank you for trusting us this year. Here's to growing together in 2027.", "Thank you for a great year together. Wishing you success and good health in 2027.", "Your support made our year. Wishing you a happy and healthy 2027!", "Happy New Year from all of us. We look forward to seeing you in 2027."],
+ "Teacher": ["Thank you for believing in us even on the loud days. Happy New Year!", "Wishing a calm, joyful 2027 to the teacher who makes Mondays better.",
+  "You taught me more than lessons. Happy New Year, and thank you."],
+ "Timeless": ["\"Ring out the old, ring in the new.\" Alfred Tennyson. Happy New Year!",
+  "\"Write it on your heart that every day is the best day in the year.\" Ralph Waldo Emerson", "\"Let each new year find you a better man.\" Benjamin Franklin", "\"Good resolutions are simply cheques that men draw on a bank where they have no account.\" Oscar Wilde", "\"Yesterday, everybody smoked his last cigar, took his last drink, and swore his last oath.\" Mark Twain, 1863"]
 };
-let wishSet = "Family";
+// how many wishes in each tab are free; the rest unlock with the Wish cards (or the Pass)
+const WISH_FREE = {"Funny":5, "Love":2, "Encouraging":2, "Faith":2, "Teacher":2, "Timeless":1};
+let wishSet = "Funny";
+const wEsc = x => x.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const wLocked = () => false; // every wish line is free; the designs are what people buy
 function wishUI(){
  $("wtabs").innerHTML = Object.keys(WISH_SETS).map(k => `<button type="button" aria-pressed="${k === wishSet}" data-k="${k}">${k}</button>`).join("");
- $("wishes").innerHTML = WISH_SETS[wishSet].map((w,i) => `<button type="button" data-w="${i}">${w.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</button>`).join("");
+ const list = WISH_SETS[wishSet], nl = list.filter((w,i) => wLocked(wishSet, i)).length;
+ $("wishes").innerHTML = list.map((w,i) => wLocked(wishSet, i)
+   ? `<button type="button" class="lk" data-w="${i}" aria-label="Premium wish, unlock with Wish cards">🔒 ${wEsc(w.split(/\s+/).slice(0, 5).join(" "))}…</button>`
+   : `<button type="button" data-w="${i}">${wEsc(w)}</button>`).join("")
+  + (nl ? `<button type="button" class="lk more" data-more="1">+ ${nl} premium wishes and 5 Wish card designs · $1.49</button>` : "");
 }
-wishUI();
 $("wtabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; wishSet = b.dataset.k; wishUI() });
-$("wishes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.m = WISH_SETS[wishSet][+b.dataset.w]; $("msg").value = st.m; $("count").textContent = st.m.length + " / 160" });
+$("wishes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.classList.contains("lk")) return openUnlock("wish"); st.m = WISH_SETS[wishSet][+b.dataset.w]; $("msg").value = st.m; $("count").textContent = st.m.length + " / 160" });
 $("msg").value = st.m;
 $("msg").addEventListener("input", e => { st.m = e.target.value; $("count").textContent = st.m.length + " / 160" });
 $("to").addEventListener("input", e => st.to = e.target.value);
@@ -868,7 +1041,7 @@ async function makeVideo(){
 }
 $("share").addEventListener("click", async () => {
  if (!st.f.trim()){ note("Add your name in From so they know it's you."); $("from").focus(); return }
-  if (STYLES[st.s].paid && !hasTier("pass")) return openUnlock("pass");
+  if (!ownsStyle(STYLES[st.s])) return openUnlock(STYLES[st.s].paid, STYLES[st.s].id);
  if (STYLES[st.s].id === "photo"){ if (!st.img){ note("Add your photo first."); return } return makeVideo() }
  if (STYLES[st.s].id === "heads"){ if (!st.faces.length){ note("Add at least one face first."); return } return makeVideo() }
  if (STYLES[st.s].id === "recap"){ if (!st.recap.length){ note("Add your photos first (up to 5)."); return } return makeVideo() }
@@ -877,8 +1050,8 @@ $("share").addEventListener("click", async () => {
  if (navigator.share){ try { await navigator.share({title:"Happy New Year 2027", text, url}); note("Sent. Send it to more people the same way.", true); return } catch(e){ if (e.name === "AbortError") return } }
  try { await navigator.clipboard.writeText(text + " " + url); note("Link copied. Paste it in WhatsApp, a text or an email.", true) } catch(e){ note("Copy this link and send it: " + url) }
 });
-$("video").addEventListener("click", () => (hasTier("pass") || STYLES[st.s].id === "heads") ? makeVideo() : openUnlock("pass"));
-$("download").addEventListener("click", () => { const o = document.createElement("canvas"); o.width = W; o.height = H; draw(o.getContext("2d"), st, 2.2); o.toBlob(b => shareOrSave(b, "new-year-card-2027.png", "Picture saved. Send it from your photos."), "image/png") });
+$("video").addEventListener("click", () => { const x = STYLES[st.s]; if (x.paid === "wish") return ownsStyle(x) ? makeVideo() : openUnlock("wish", x.id); (hasTier("pass") || x.id === "heads") ? makeVideo() : openUnlock("pass") });
+$("download").addEventListener("click", () => { if (!ownsStyle(STYLES[st.s])) return openUnlock(STYLES[st.s].paid, STYLES[st.s].id); const o = document.createElement("canvas"); o.width = W; o.height = H; draw(o.getContext("2d"), st, 2.2); o.toBlob(b => shareOrSave(b, "new-year-card-2027.png", "Picture saved. Send it from your photos."), "image/png") });
 $("preview").addEventListener("click", () => openShow({...st}, true));
 
 
@@ -902,11 +1075,15 @@ const sampleImg = new Image(); sampleImg.src = SAMPLE;
 const sampleReady = new Promise(r => { sampleImg.onload = () => { addFace(sampleImg, {cx:400, cy:410, r:215, m:0.665, sample:true}); r() }; sampleImg.onerror = r });
 
 // ===== New Year Pass / Business pack =====
-const HASH = {"5fb2c11954cd9afe26aa4d098cc3746d5a724cf014d8e7baf104bb7e50300b36":"pass","8fd72b8c4e3a8ccc49da9e17eae79c8abb09ff5a32c1a26e7b457077ecbe637e":"biz"};
+const HASH = {"5fb2c11954cd9afe26aa4d098cc3746d5a724cf014d8e7baf104bb7e50300b36":"pass","8fd72b8c4e3a8ccc49da9e17eae79c8abb09ff5a32c1a26e7b457077ecbe637e":"biz","c60b6840698b152be1101f6ca83c422ebf4f499a32f6dd8ed0c36a85c1f6518e":"w:w-funny","211e45552ef8ba43b0e4a5d087f34a57362cd312986f0edb0ae9b85f3c64e2d1":"w:w-love","e6ccf7db2c2ecc839907f45d0adbf9ca9d74a6f8fd3ef1c8fc9d60049fb8e391":"w:w-dawn","d74b45475bb4a5ffd2aafaff20c9be5b2bdb13e2224dc76e6118fc4138dfa259":"w:w-candle","6e841d082218e7164556a66462fb2111ed8f697eb026ca34612f86bbe6492e68":"w:w-classic","6cea0edcd3fd123af66e278d7736c8f067f27ce38424bcd8d1bdcfb28a75edee":"w:all"};
+const RANK = {"":0, pass:2, biz:3};
+let owned = [];
+try { owned = JSON.parse(localStorage.getItem("nyc_wish") || "[]") } catch(e){}
 let tier = "";
 try { const v = localStorage.getItem("nyc_tier"); if (v === "pass" || v === "biz") tier = v } catch(e){}
-if (new Date() >= new Date(PASS_END)) tier = "";
-function hasTier(k){ return k === "pass" ? (tier === "pass" || tier === "biz") : tier === "biz" }
+if (new Date() >= new Date(PASS_END)){ tier = ""; owned = [] }
+function ownsStyle(x){ if (!x.paid) return true; if (x.paid === "wish") return tier === "biz" || owned.includes("all") || owned.includes(x.id); return hasTier(x.paid) }
+function hasTier(k){ return RANK[tier] >= RANK[k] }
 function passbar(){
  $("passbar").innerHTML = hasTier("pass") ? `<span>✓ <b>${tier === "biz" ? "Business pack" : "New Year Pass"}</b> unlocked. All cards and video downloads are yours until 15 January.</span>`
   : `<span><b>Want your own photos in the card?</b> New Year Pass · <span class="pp">$3.99</span>: 2026 photo recap, your child's drawing, your photo, video downloads.</span><button type="button" id="seePass">See the Pass</button>`;
@@ -922,10 +1099,11 @@ function promo(){
  const paint = () => document.querySelectorAll(".promo-note").forEach(e => { e.hidden = false; e.innerHTML = `New Year week offer · ${left()} · type <b>${e.dataset.code}</b> at checkout` });
  paint(); setInterval(paint, 60000);
 }
-$("buyPass").href = PASS_URL; $("buyBiz").href = BIZ_URL; $("showBuy").href = PASS_URL; $("showCode").onclick = () => openUnlock("pass");
-function openUnlock(k){
- $("ulTitle").textContent = k === "biz" ? "The Business pack" : "This card is part of the New Year Pass";
- $("offPass").hidden = k === "biz"; $("ulnote").textContent = ""; $("code").value = "";
+$("buyPass").href = PASS_URL; $("buyBiz").href = BIZ_URL; $("buyWishAll").href = WISH_URLS.all; $("showBuy").href = PASS_URL; $("showCode").onclick = () => openUnlock("pass");
+function openUnlock(k, id){
+ $("ulTitle").textContent = k === "biz" ? "The Business pack" : k === "wish" ? "Make this design yours" : "This card is part of the New Year Pass";
+ const w = k === "wish"; $("offPass").hidden = k === "biz" || w; $("offWish").hidden = !w; $("offWishAll").hidden = !w; $("offBiz").hidden = w;
+ if (w){ const x = STYLES.find(y => y.id === id) || STYLES.find(y => y.paid === "wish"); $("wName").textContent = x.name.split(":")[0]; $("buyWish").href = WISH_URLS[x.id] || WISH_URLS.all } $("ulnote").textContent = ""; $("code").value = "";
  try { $("unlock").showModal() } catch(e){ $("unlock").setAttribute("open", "") }
 }
 $("ulClose").onclick = () => $("unlock").close();
@@ -935,9 +1113,10 @@ $("codeGo").onclick = async () => {
  if (new Date() >= new Date(PASS_END)){ $("ulnote").textContent = "This season's codes have ended. See you next New Year!"; return }
  let k = ""; try { k = HASH[await sha(c)] || "" } catch(e){}
  if (!k){ $("ulnote").textContent = "That code doesn't match. Check it in your purchase email (letters and numbers, with the dashes)."; return }
- if (!(tier === "biz" && k === "pass")) tier = k; try { localStorage.setItem("nyc_tier", tier) } catch(e){}
+ if (k.startsWith("w:")){ const id = k.slice(2); if (!owned.includes(id)) owned.push(id); try { localStorage.setItem("nyc_wish", JSON.stringify(owned)) } catch(e){} }
+ else { if (RANK[k] > RANK[tier]) tier = k; try { localStorage.setItem("nyc_tier", tier) } catch(e){} }
  $("ulnote").className = "note ok"; $("ulnote").textContent = "Unlocked! Enjoy your cards.";
- thumbs(); pick(st.s); passbar(); bizUI(); setTimeout(() => $("unlock").close(), 900);
+ thumbs(); pick(st.s); passbar(); bizUI(); wishUI(); setTimeout(() => $("unlock").close(), 900);
 };
 // recap photos
 $("recapFile").addEventListener("change", e => {
@@ -991,9 +1170,9 @@ $("linksbar").innerHTML = `<span>More from The House Is Alive:</span>` + LINKS.m
 
 // ===== start =====
 const imgsReady = Promise.all(FIZZ.map(i => new Promise(r => i.complete ? r() : (i.onload = r, i.onerror = r))));
-const fontsReady = Promise.all(["700 80px Fredoka","600 40px Fredoka","italic 500 50px Fraunces","700 80px Fraunces","400 40px 'DM Sans'","700 40px 'DM Sans'"].map(f => document.fonts.load(f).catch(() => 0)));
+const fontsReady = Promise.all(["700 80px Fredoka","600 40px Fredoka","italic 500 50px Fraunces","700 80px Fraunces","400 40px 'DM Sans'","700 40px 'DM Sans'","400 80px 'Great Vibes'"].map(f => document.fonts.load(f).catch(() => 0)));
 Promise.all([imgsReady, fontsReady, sampleReady]).then(() => {
- thumbs(); pick(0); passbar(); bizUI(); promo();
+ thumbs(); pick(0); passbar(); bizUI(); wishUI(); promo();
  const d = readHash(); if (d){ Object.assign(st, {s:d.s, to:d.to, m:d.m, f:d.f}); $("msg").value = st.m; $("to").value = st.to; $("from").value = st.f; pick(d.s); openShow(d, false) }
  requestAnimationFrame(loop);
 });
